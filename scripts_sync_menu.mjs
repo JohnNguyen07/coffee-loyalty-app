@@ -45,18 +45,9 @@ const menuData = [
         ],
       },
       {
-        name: 'Cold Brew Strawberry',
-        description: 'Hòa quyện dâu tây chua ngọt thanh mát',
-        sort_order: 4,
-        sizes: [
-          { size_label: 'M', price: 35000, sort_order: 1 },
-          { size_label: 'L', price: 40000, sort_order: 2 },
-        ],
-      },
-      {
         name: 'Cold Brew Bưởi Hồng',
         description: 'Hương bưởi hồng tươi mới, sảng khoái',
-        sort_order: 5,
+        sort_order: 4,
         sizes: [
           { size_label: 'M', price: 35000, sort_order: 1 },
           { size_label: 'L', price: 40000, sort_order: 2 },
@@ -65,7 +56,7 @@ const menuData = [
       {
         name: 'Cold Brew Vải',
         description: 'Hương vải thiều ngọt thanh, thơm mát',
-        sort_order: 6,
+        sort_order: 5,
         sizes: [
           { size_label: 'M', price: 35000, sort_order: 1 },
           { size_label: 'L', price: 40000, sort_order: 2 },
@@ -74,16 +65,7 @@ const menuData = [
       {
         name: 'Cold Brew Chanh Vàng',
         description: 'Cà phê ủ lạnh dùng với syrup chanh vàng',
-        sort_order: 7,
-        sizes: [
-          { size_label: 'M', price: 30000, sort_order: 1 },
-          { size_label: 'L', price: 35000, sort_order: 2 },
-        ],
-      },
-      {
-        name: 'Cold Brew Nước Dừa',
-        description: 'Cà phê ủ lạnh dùng với nước dừa tươi',
-        sort_order: 8,
+        sort_order: 6,
         sizes: [
           { size_label: 'M', price: 30000, sort_order: 1 },
           { size_label: 'L', price: 35000, sort_order: 2 },
@@ -116,15 +98,9 @@ const menuData = [
         sizes: [{ size_label: 'M', price: 45000, sort_order: 1 }],
       },
       {
-        name: 'Matcha Coco',
-        description: '5g matcha kết hợp với nước dừa',
-        sort_order: 4,
-        sizes: [{ size_label: 'M', price: 40000, sort_order: 1 }],
-      },
-      {
         name: 'Matcha Cold Whisk',
         description: '7g matcha đánh lạnh · Sữa thanh trùng / Sữa Oat',
-        sort_order: 5,
+        sort_order: 4,
         is_signature: true,
         sizes: [{ size_label: 'M', price: 45000, sort_order: 1 }],
       },
@@ -146,6 +122,30 @@ const menuData = [
         description: 'Zero Sugar · Cà phê ủ lạnh nguyên bản đóng chai',
         sort_order: 2,
         sizes: [{ size_label: 'Chai', price: 70000, sort_order: 1 }],
+      },
+      {
+        name: 'Cold Brew Dâu Tằm',
+        description: 'Bottled Craft · Cà phê ủ lạnh dâu tằm đóng chai',
+        sort_order: 3,
+        sizes: [{ size_label: 'Chai', price: 80000, sort_order: 1 }],
+      },
+      {
+        name: 'Cold Brew Vanilla',
+        description: 'Bottled Craft · Cà phê ủ lạnh hương vani béo dịu đóng chai',
+        sort_order: 4,
+        sizes: [{ size_label: 'Chai', price: 85000, sort_order: 1 }],
+      },
+      {
+        name: 'Cold Brew Salted Caramel',
+        description: 'Bottled Craft · Cà phê ủ lạnh caramel muối đóng chai',
+        sort_order: 5,
+        sizes: [{ size_label: 'Chai', price: 80000, sort_order: 1 }],
+      },
+      {
+        name: 'Cold Brew Pistachio',
+        description: 'Bottled Craft · Cà phê ủ lạnh hạt dẻ cười pistachio đóng chai',
+        sort_order: 6,
+        sizes: [{ size_label: 'Chai', price: 85000, sort_order: 1 }],
       },
     ],
   },

@@ -17,17 +17,17 @@
   width: 100%;
   max-width: 460px;
   background: var(--surface-card);
-  border-radius: 16px;
-  box-shadow: var(--shadow-lg);
+  border-radius: 4px;
+  box-shadow: none;
   overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  animation: fadeUp 0.35s var(--ease-out);
+  border: 1px solid var(--border);
+  animation: fadeUp 0.3s var(--ease-out);
 }
 
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -37,26 +37,26 @@
 
 .cardHeader {
   background: var(--sb-house);
-  color: #FFFFFF;
+  color: var(--ink-inverse);
   padding: var(--space-6);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 8px;
-  border-bottom: 3px solid var(--sb-gold);
+  border-bottom: 1px solid var(--border);
 }
 
 .logoWrap {
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   overflow: hidden;
   background: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--sb-gold);
+  border: 1px solid var(--sb-gold);
   margin-bottom: 4px;
 }
 
@@ -70,8 +70,9 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.1em;
   color: var(--sb-gold);
 }
@@ -79,8 +80,8 @@
 .logoText {
   font-family: var(--font-serif);
   font-size: 1.5rem;
-  font-weight: 700;
-  color: #FFFFFF;
+  font-weight: 600;
+  color: var(--ink-inverse);
 }
 
 .description {
@@ -91,7 +92,7 @@
 }
 
 .description strong {
-  color: var(--sb-gold);
+  color: var(--ink-inverse);
 }
 
 .cardBody {
@@ -105,9 +106,9 @@
 .errorMsg {
   width: 100%;
   padding: 10px 14px;
-  border-radius: 10px;
-  background: rgba(200, 32, 20, 0.08);
-  border: 1px solid rgba(200, 32, 20, 0.25);
+  border-radius: 4px;
+  background: rgba(180, 35, 24, 0.08);
+  border: 1px solid rgba(180, 35, 24, 0.25);
   color: var(--error);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -141,52 +142,50 @@
 }
 
 .label {
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--sb-house);
+  letter-spacing: 0.05em;
+  color: var(--ink-secondary);
 }
 
 .input {
   width: 100%;
   padding: 11px 14px;
-  border: 1.5px solid var(--input-border);
-  border-radius: 8px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
   background: #FFFFFF;
   font-size: 0.875rem;
   color: var(--ink-deep);
   outline: none;
-  transition: all var(--duration-fast);
+  transition: border-color var(--duration-fast);
 }
 
 .input:focus {
-  border-color: var(--sb-accent);
-  background: rgba(212, 233, 226, 0.18);
-  box-shadow: 0 0 0 3px rgba(0, 117, 74, 0.12);
+  border-color: var(--ink-deep);
+  background: #FFFFFF;
 }
 
 .submitBtn {
   width: 100%;
   min-height: 46px;
   padding: 12px 24px;
-  border-radius: var(--radius-pill);
-  background: var(--sb-accent);
-  color: #FFFFFF;
+  border-radius: 4px;
+  background: var(--ink-deep);
+  color: var(--ink-inverse);
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   margin-top: 4px;
-  box-shadow: 0 4px 12px rgba(0, 117, 74, 0.22);
-  transition: all var(--duration-fast);
+  transition: background var(--duration-fast);
 }
 
 .submitBtn:hover:not(:disabled) {
   background: var(--sb-green);
-  transform: translateY(-1px);
 }
 
 .submitBtn:active:not(:disabled) {
@@ -218,17 +217,18 @@
 .benefits {
   width: 100%;
   padding: 14px;
-  border-radius: 12px;
+  border-radius: 4px;
   background: var(--sb-gold-wash);
   border: 1px solid var(--sb-gold-light);
   text-align: center;
 }
 
 .benefitsTitle {
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.08em;
-  color: var(--sb-house);
+  color: var(--ink-deep);
   display: block;
   margin-bottom: 10px;
 }
@@ -245,16 +245,16 @@
   align-items: center;
   gap: 5px;
   font-size: 0.72rem;
-  color: var(--sb-house);
-  font-weight: 700;
+  color: var(--ink-deep);
+  font-weight: 600;
 }
 
 .benefitIcon {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  border: 1px solid var(--sb-gold);
+  border-radius: 4px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
   color: var(--sb-green);
   display: inline-flex;
   align-items: center;
@@ -268,12 +268,12 @@
 
 .linkBtn {
   color: var(--sb-green);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: underline;
 }
 
 .linkBtn:hover {
-  color: var(--sb-accent);
+  color: var(--ink-deep);
 }
 
 .backBtn {
@@ -284,7 +284,7 @@
 }
 
 .backBtn:hover {
-  color: var(--sb-house);
+  color: var(--ink-deep);
 }
 
 /* Success State */
@@ -298,10 +298,11 @@
 }
 
 .successIconWrap {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
+  width: 58px;
+  height: 58px;
+  border-radius: 4px;
   background: var(--sb-mint);
+  border: 1px solid var(--sb-green);
   color: var(--sb-green);
   display: flex;
   align-items: center;
@@ -311,8 +312,8 @@
 .successTitle {
   font-family: var(--font-serif);
   font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--sb-house);
+  font-weight: 600;
+  color: var(--ink-deep);
 }
 
 .successText {
@@ -327,6 +328,6 @@
 
 .redirectText {
   font-size: 0.8125rem;
-  color: var(--sb-accent);
-  font-weight: 700;
+  color: var(--sb-green);
+  font-weight: 600;
 }

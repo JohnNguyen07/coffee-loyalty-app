@@ -1,7 +1,7 @@
 .header {
-  height: 64px;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+  height: 62px;
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -21,42 +21,43 @@
 .menuToggleBtn {
   display: none;
   background: none;
-  border: none;
+  border: 1px solid var(--border);
   padding: 6px;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: pointer;
-  color: #334155;
+  color: var(--ink-deep);
 }
 
 .breadcrumbWrap {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.85rem;
-  color: #64748b;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .breadcrumbRoot {
-  font-weight: 700;
-  color: var(--sb-house, #1e3932);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--ink-deep);
 }
 
 .breadcrumbSep {
-  color: #cbd5e1;
+  color: var(--border);
 }
 
 .breadcrumbCurrent {
   font-weight: 600;
-  color: #0f172a;
+  color: var(--ink-secondary);
 }
 
 .rightSection {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 /* ── Location Selector ── */
@@ -68,25 +69,25 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 9999px;
-  font-size: 0.825rem;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--ink-deep);
   cursor: pointer;
   transition: all 0.15s ease;
   max-width: 280px;
 }
 
 .locationBtn:hover {
-  background: #f1f5f9;
-  border-color: #94a3b8;
+  background: var(--surface-dim);
+  border-color: var(--ink-deep);
 }
 
 .locationIcon {
-  color: var(--sb-green, #00754a);
+  color: var(--sb-green);
   flex-shrink: 0;
 }
 
@@ -97,7 +98,7 @@
 }
 
 .chevronIcon {
-  color: #64748b;
+  color: var(--ink-muted);
   flex-shrink: 0;
 }
 
@@ -105,10 +106,10 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: var(--shadow-md);
   min-width: 280px;
   padding: 6px;
   z-index: 60;
@@ -116,13 +117,14 @@
 }
 
 .dropdownHeader {
-  padding: 8px 12px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #64748b;
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid #f1f5f9;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--border-light);
   margin-bottom: 4px;
 }
 
@@ -131,24 +133,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
+  padding: 8px 10px;
   border: none;
   background: none;
-  border-radius: 8px;
-  font-size: 0.825rem;
+  border-radius: 3px;
+  font-size: 0.8125rem;
   text-align: left;
   cursor: pointer;
   transition: background 0.12s ease;
-  color: #334155;
+  color: var(--ink-secondary);
 }
 
 .locationOption:hover {
-  background: #f8fafc;
+  background: var(--surface);
 }
 
 .locationOptionActive {
-  background: #f0fdf4;
-  color: #166534;
+  background: var(--sb-mint);
+  color: var(--sb-green);
   font-weight: 600;
 }
 
@@ -158,20 +160,20 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #166534;
+  background: var(--sb-mint);
+  border: 1px solid rgba(44, 74, 59, 0.25);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--sb-green);
 }
 
 .statusDot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+  background: var(--success);
 }
 
 /* ── Account Section ── */
@@ -188,15 +190,15 @@
   gap: 8px;
   background: none;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 4px 8px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .profileBtn:hover {
-  background: #f8fafc;
-  border-color: #e2e8f0;
+  background: var(--surface);
+  border-color: var(--border);
 }
 
 .profileDropdown {
@@ -204,10 +206,10 @@
   top: calc(100% + 8px);
   right: 0;
   width: 310px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.16);
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: var(--shadow-md);
   padding: 14px;
   z-index: 70;
   text-align: left;
@@ -215,28 +217,30 @@
 
 .profileDropHeader {
   padding-bottom: 10px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--border-light);
   margin-bottom: 10px;
 }
 
 .profileDropName {
   font-size: 0.92rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ink-deep);
 }
 
 .profileDropContact {
-  font-size: 0.775rem;
-  color: #64748b;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
   margin-top: 2px;
 }
 
 .profileDropSectionLabel {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #64748b;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   margin: 8px 0 6px;
 }
 
@@ -256,60 +260,61 @@
 
 .userName {
   font-size: 0.825rem;
-  font-weight: 700;
-  color: #0f172a;
+  font-weight: 600;
+  color: var(--ink-deep);
 }
 
 .roleTag {
-  font-size: 0.675rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 3px;
   display: inline-block;
   align-self: flex-end;
 }
 
 .roleOwner {
-  background: #fee2e2;
-  color: #991b1b;
+  background: rgba(180, 35, 24, 0.1);
+  color: var(--error);
 }
 
 .roleAdmin {
-  background: #dbeafe;
-  color: #1e40af;
+  background: rgba(43, 91, 122, 0.12);
+  color: var(--info);
 }
 
 .roleManager {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--sb-mint);
+  color: var(--sb-green);
 }
 
 .roleCashier {
-  background: #f3e8ff;
-  color: #6b21a8;
+  background: var(--sb-gold-wash);
+  color: var(--sb-gold-deep);
 }
 
 .roleInventory {
-  background: #ffedd5;
-  color: #9a3412;
+  background: var(--surface-dim);
+  color: var(--ink-secondary);
 }
 
 .logoutBtn {
   background: none;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
   padding: 6px 10px;
   font-size: 0.775rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--ink-muted);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .logoutBtn:hover {
-  background: #f8fafc;
-  color: #dc2626;
-  border-color: #fecaca;
+  background: rgba(180, 35, 24, 0.08);
+  color: var(--error);
+  border-color: rgba(180, 35, 24, 0.3);
 }
 
 @media (max-width: 768px) {
@@ -340,4 +345,3 @@
     font-size: 0.75rem;
   }
 }
-

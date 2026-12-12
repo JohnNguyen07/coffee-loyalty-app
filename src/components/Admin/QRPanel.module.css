@@ -168,7 +168,7 @@
 
 .stickerLabel {
   background: white;
-  border: 2px dashed #94a3b8;
+  border: 2px dashed var(--ink-light);
   border-radius: 8px;
   padding: 14px;
   text-align: center;
@@ -198,7 +198,7 @@
 .stickerCode {
   font-family: monospace;
   font-size: 0.65rem;
-  color: #64748b;
+  color: var(--ink-muted);
   margin-top: 6px;
 }
 
@@ -290,16 +290,16 @@
   color: #15803d;
   background: #f0fdf4;
   padding: 4px 8px;
-  border-radius: 12px;
+  border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 600;
 }
 
 .statusUsed {
-  color: #475569;
-  background: #f1f5f9;
+  color: var(--ink-secondary);
+  background: var(--surface-dim);
   padding: 4px 8px;
-  border-radius: 12px;
+  border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -308,7 +308,7 @@
   color: #b91c1c;
   background: #fef2f2;
   padding: 4px 8px;
-  border-radius: 12px;
+  border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -382,7 +382,7 @@
 .modalContent {
   background: white;
   padding: 24px;
-  border-radius: 12px;
+  border-radius: 4px;
   width: 90%;
   max-width: 440px;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
@@ -392,7 +392,7 @@
   margin: 0 0 10px;
   font-size: 1.15rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--ink-deep);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -400,7 +400,7 @@
 
 .modalDesc {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--ink-muted);
   margin-bottom: 20px;
   line-height: 1.5;
 }
@@ -413,17 +413,17 @@
 
 .cancelModalBtn {
   padding: 8px 16px;
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
+  background: var(--surface-dim);
+  border: 1px solid var(--input-border);
   border-radius: 6px;
   font-weight: 600;
   font-size: 0.85rem;
-  color: #475569;
+  color: var(--ink-secondary);
   cursor: pointer;
 }
 
 .cancelModalBtn:hover {
-  background: #e2e8f0;
+  background: var(--border);
 }
 
 .confirmDeleteBtn {

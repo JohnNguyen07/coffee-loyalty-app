@@ -484,11 +484,14 @@ export async function upsertMenuProduct(input: {
     if (input.id && (staticMatch || isUuid)) {
       let targetDbId: string | null = isUuid ? productId : null;
       if (!targetDbId && staticMatch) {
-        const { data: existingRows } = await adminClient
+        let query = adminClient
           .from('menu_items')
           .select('id')
-          .ilike('name', staticMatch.name)
-          .limit(1);
+          .ilike('name', staticMatch.name);
+        if (catRow?.id) {
+          query = query.eq('category_id', catRow.id);
+        }
+        const { data: existingRows } = await query.limit(1);
         targetDbId = existingRows?.[0]?.id ? String(existingRows[0].id) : null;
       }
 

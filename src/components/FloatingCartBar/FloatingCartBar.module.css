@@ -1,20 +1,20 @@
-/* Starbucks Signature "Frap" Floating Circular CTA (56px, #00754A) */
+/* Architectural Espresso Floating Cart Trigger & Summary Bar */
 .frapCircle {
   position: fixed;
   bottom: 24px;
   right: 24px;
   z-index: 150;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--sb-accent);
-  color: #FFFFFF;
+  width: 52px;
+  height: 52px;
+  border-radius: 4px;
+  background: var(--sb-house);
+  color: var(--ink-inverse);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: var(--shadow-frap);
   transition: transform var(--duration-fast) var(--ease-out),
-              box-shadow var(--duration-fast) var(--ease-out),
               background var(--duration-fast) var(--ease-out);
 }
 
@@ -25,10 +25,9 @@
 
 .frapCircle:active {
   transform: var(--button-active-scale);
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.24), 0 8px 12px rgba(0, 0, 0, 0);
 }
 
-/* Active Cart Pill Bar */
+/* Active Cart Summary Bar */
 .bar {
   position: fixed;
   bottom: 20px;
@@ -37,15 +36,14 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 18px 10px 12px;
-  background: var(--sb-accent);
-  color: #FFFFFF;
-  border-radius: var(--radius-pill);
+  padding: 10px 16px 10px 12px;
+  background: var(--sb-house);
+  color: var(--ink-inverse);
+  border-radius: 4px;
   box-shadow: var(--shadow-frap);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  animation: slideUpBar 0.3s var(--ease-out);
+  animation: slideUpBar 0.25s var(--ease-out);
   transition: transform var(--duration-fast) var(--ease-out),
-              box-shadow var(--duration-fast) var(--ease-out),
               background var(--duration-fast) var(--ease-out);
 }
 
@@ -56,16 +54,15 @@
 
 .bar:active {
   transform: var(--button-active-scale);
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.24), 0 8px 12px rgba(0, 0, 0, 0);
 }
 
 .frapIconWrap {
   position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--sb-house);
-  color: #FFFFFF;
+  width: 38px;
+  height: 38px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink-inverse);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -74,20 +71,22 @@
 
 .badge {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 20px;
-  height: 20px;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
   padding: 0 5px;
-  border-radius: var(--radius-pill);
+  border-radius: 9999px;
   background: var(--sb-gold);
   color: var(--sb-house);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.6875rem;
-  font-weight: 800;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--sb-accent);
+  border: 1.5px solid var(--sb-house);
 }
 
 .meta {
@@ -99,21 +98,23 @@
 
 .label {
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .subLabel {
   font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--ink-inverse-soft);
 }
 
 .total {
   margin-left: 8px;
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  background: rgba(0, 0, 0, 0.18);
-  font-size: 0.9375rem;
-  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .arrow {
@@ -123,11 +124,11 @@
 @keyframes slideUpBar {
   from {
     opacity: 0;
-    transform: translateY(20px) scale(0.95);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 

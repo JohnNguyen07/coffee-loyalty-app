@@ -20,6 +20,7 @@ import {
   validateHoldCartInput,
 } from '../domain';
 import { buildBaristaTicketHtml, buildCustomerReceiptHtml } from '../print-templates';
+import { allMenuItems } from '../../../data/menu';
 
 describe('M01 POS Domain Logic', () => {
   it('calculates cart subtotal, size price, and addons accurately using server catalog', () => {
@@ -313,12 +314,6 @@ describe('M01 POS Domain Logic', () => {
           quantity: 1,
         },
         {
-          itemId: 'cold-brew-strawberry',
-          productName: 'Cold Brew Strawberry',
-          sizeLabel: 'L',
-          quantity: 1,
-        },
-        {
           itemId: 'cold-brew-buoi-hong',
           productName: 'Cold Brew Bưởi Hồng',
           sizeLabel: 'M',
@@ -354,14 +349,137 @@ describe('M01 POS Domain Logic', () => {
     assert.equal(res.totals.items[1].productName, 'Matcha Kem Béo');
     assert.equal(res.totals.items[1].unitPrice, 45000);
     assert.equal(res.totals.items[2].unitPrice, 35000);
-    assert.equal(res.totals.items[3].unitPrice, 40000);
+    assert.equal(res.totals.items[3].unitPrice, 35000);
+    assert.equal(res.totals.items[4].productName, 'Cold Brew Vải');
     assert.equal(res.totals.items[4].unitPrice, 35000);
-    assert.equal(res.totals.items[5].productName, 'Cold Brew Vải');
-    assert.equal(res.totals.items[5].unitPrice, 35000);
-    assert.equal(res.totals.items[6].unitPrice, 40000);
-    assert.equal(res.totals.items[7].productName, 'Pure Black Cold Brew');
-    assert.equal(res.totals.items[7].unitPrice, 70000);
-    assert.equal(res.totals.subtotal, 350000);
+    assert.equal(res.totals.items[5].unitPrice, 40000);
+    assert.equal(res.totals.items[6].productName, 'Pure Black Cold Brew');
+    assert.equal(res.totals.items[6].unitPrice, 70000);
+    assert.equal(res.totals.subtotal, 310000);
+
+    // Ensure removed items are absent while Strawberry Matcha remains intact
+    const activeIds = new Set(allMenuItems.map((m) => m.id));
+    assert.equal(activeIds.has('cold-brew-strawberry'), false);
+    assert.equal(activeIds.has('cold-brew-nuoc-dua'), false);
+    assert.equal(activeIds.has('matcha-coco'), false);
+    assert.equal(activeIds.has('strawberry-matcha'), true);
+    assert.equal(allMenuItems.find((m) => m.id === 'strawberry-matcha')?.sizes[0]?.price, 45000);
+  });
+
+  it('prices the 4 new bottled Cold Brew flavors accurately and separates Cold Brew Dâu Tằm Chai from Cup', () => {
+    const bottledOrder = calculatePosOrderTotals({
+      items: [
+        {
+          itemId: 'cold-brew-dau-tam-chai',
+          productName: 'Cold Brew Dâu Tằm',
+          sizeLabel: 'Chai',
+          quantity: 1,
+          options: { addons: ['kem-beo'] },
+        },
+        {
+          itemId: 'cold-brew-vanilla-chai',
+          productName: 'Cold Brew Vanilla',
+          sizeLabel: 'Chai',
+          quantity: 1,
+        },
+        {
+          itemId: 'cold-brew-salted-caramel-chai',
+          productName: 'Cold Brew Salted Caramel',
+          sizeLabel: 'Chai',
+          quantity: 1,
+        },
+        {
+          itemId: 'cold-brew-pistachio-chai',
+          productName: 'Cold Brew Pistachio',
+          sizeLabel: 'Chai',
+          quantity: 1,
+        },
+      ],
+      paymentMethod: 'CASH',
+      amountReceived: 350000,
+      staffRole: 'CASHIER',
+    });
+
+    assert.equal(bottledOrder.validation.valid, true);
+    assert.deepEqual(
+      bottledOrder.totals.items.map((it) => ({
+        name: it.productName,
+        size: it.sizeLabel,
+        price: it.unitPrice,
+        sweetness: it.options.sweetness,
+        ice: it.options.ice,
+        addonsCount: it.options.addons.length,
+      })),
+      [
+        {
+          name: 'Cold Brew Dâu Tằm',
+          size: 'Chai',
+          price: 80000,
+          sweetness: 'Nguyên bản (Chai)',
+          ice: 'Ướp lạnh (Chai)',
+          addonsCount: 0,
+        },
+        {
+          name: 'Cold Brew Vanilla',
+          size: 'Chai',
+          price: 85000,
+          sweetness: 'Nguyên bản (Chai)',
+          ice: 'Ướp lạnh (Chai)',
+          addonsCount: 0,
+        },
+        {
+          name: 'Cold Brew Salted Caramel',
+          size: 'Chai',
+          price: 80000,
+          sweetness: 'Nguyên bản (Chai)',
+          ice: 'Ướp lạnh (Chai)',
+          addonsCount: 0,
+        },
+        {
+          name: 'Cold Brew Pistachio',
+          size: 'Chai',
+          price: 85000,
+          sweetness: 'Nguyên bản (Chai)',
+          ice: 'Ướp lạnh (Chai)',
+          addonsCount: 0,
+        },
+      ]
+    );
+    assert.equal(bottledOrder.totals.subtotal, 330000);
+
+    // Ensure Cold Brew Dâu Tằm Cup (M/L) and Chai (80,000đ) never collide, even with loose itemId
+    const collisionCheck = calculatePosOrderTotals({
+      items: [
+        {
+          itemId: 'cold-brew-dau-tam',
+          productName: 'Cold Brew Dâu Tằm',
+          sizeLabel: 'Chai',
+          quantity: 1,
+        },
+        {
+          itemId: 'cold-brew-dau-tam',
+          productName: 'Cold Brew Dâu Tằm',
+          sizeLabel: 'M',
+          quantity: 1,
+        },
+        {
+          itemId: 'cold-brew-dau-tam',
+          productName: 'Cold Brew Dâu Tằm',
+          sizeLabel: 'L',
+          quantity: 1,
+        },
+      ],
+      paymentMethod: 'CASH',
+      amountReceived: 200000,
+      staffRole: 'CASHIER',
+    });
+
+    assert.equal(collisionCheck.validation.valid, true);
+    assert.equal(collisionCheck.totals.items[0].unitPrice, 80000);
+    assert.equal(collisionCheck.totals.items[0].sizeLabel, 'Chai');
+    assert.equal(collisionCheck.totals.items[1].unitPrice, 35000);
+    assert.equal(collisionCheck.totals.items[2].unitPrice, 40000);
+    assert.equal(collisionCheck.totals.subtotal, 155000);
   });
 
   it('calculates Counter Phone Loyalty cashback accurately by member tier % (3%, 5%, 7%, 10%) when no points are deducted', () => {

@@ -17,55 +17,56 @@
   width: 100%;
   max-width: 460px;
   background: var(--surface-card);
-  border-radius: 16px;
-  box-shadow: var(--shadow-lg);
+  border-radius: 4px;
+  box-shadow: none;
   overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  animation: scaleIn 0.3s var(--ease-out);
+  border: 1px solid var(--border);
+  animation: scaleIn 0.25s var(--ease-out);
 }
 
 @keyframes scaleIn {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.98);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
-/* ── House Green Banner ── */
+/* ── Deep Espresso Banner ── */
 .cardBanner {
   background: var(--sb-house);
-  color: #FFFFFF;
+  color: var(--ink-inverse);
   padding: var(--space-6) var(--space-6) var(--space-5);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  border-bottom: 3px solid var(--sb-gold);
+  border-bottom: 1px solid var(--border);
 }
 
 .bannerEyebrow {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  background: rgba(203, 162, 88, 0.18);
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: rgba(158, 110, 54, 0.2);
   color: var(--sb-gold);
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.08em;
 }
 
 .bannerTitle {
   font-family: var(--font-serif);
-  font-size: 1.625rem;
-  font-weight: 700;
-  color: #FFFFFF;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--ink-inverse);
 }
 
 .bannerSubtitle {
@@ -74,7 +75,7 @@
 }
 
 .bannerSubtitle strong {
-  color: var(--sb-gold);
+  color: var(--ink-inverse);
 }
 
 .userHeaderCard {
@@ -84,9 +85,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
 }
 
 .userHeaderLeft {
@@ -99,15 +100,16 @@
 .userAvatarMini {
   width: 34px;
   height: 34px;
-  border-radius: 50%;
-  background: var(--sb-accent);
+  border-radius: 4px;
+  background: var(--sb-green);
   color: #FFFFFF;
-  border: 1.5px solid var(--sb-gold);
+  border: 1px solid var(--sb-gold);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  font-size: 0.8125rem;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 0.875rem;
 }
 
 .userHeaderInfo {
@@ -117,23 +119,25 @@
 
 .userHeaderName {
   font-size: 0.8125rem;
-  font-weight: 700;
-  color: #FFFFFF;
+  font-weight: 600;
+  color: var(--ink-inverse);
 }
 
 .userHeaderTier {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
   color: var(--sb-gold);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .userHeaderBalance {
-  font-family: var(--font-serif);
-  font-size: 1rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+  font-weight: 600;
   color: var(--sb-gold);
 }
 
@@ -153,8 +157,8 @@
 .title {
   font-family: var(--font-serif);
   font-size: 1.375rem;
-  font-weight: 700;
-  color: var(--sb-house);
+  font-weight: 600;
+  color: var(--ink-deep);
 }
 
 .subtitle {
@@ -165,10 +169,10 @@
 }
 
 .spinner {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border: 3px solid var(--surface-dim);
-  border-top-color: var(--sb-accent);
+  border-top-color: var(--ink-deep);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -182,9 +186,9 @@
 /* ── Detected QR Token Preview Box ── */
 .qrDetectedBox {
   width: 100%;
-  border-radius: 12px;
-  border: 1.5px solid var(--sb-mint);
-  background: #F4F9F6;
+  border-radius: 4px;
+  border: 1px solid rgba(44, 74, 59, 0.3);
+  background: var(--sb-mint);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -200,7 +204,7 @@
   gap: 8px;
   flex-wrap: wrap;
   padding-bottom: 8px;
-  border-bottom: 1px dashed rgba(0, 98, 65, 0.16);
+  border-bottom: 1px dashed rgba(44, 74, 59, 0.25);
 }
 
 .qrDetectedBadge {
@@ -213,14 +217,14 @@
 }
 
 .qrCodeMono {
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--sb-house);
-  background: #FFFFFF;
+  font-weight: 600;
+  color: var(--ink-deep);
+  background: var(--surface-card);
   padding: 2px 8px;
-  border-radius: 6px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 3px;
+  border: 1px solid var(--border);
 }
 
 .qrDetectedPreview {
@@ -236,9 +240,11 @@
 }
 
 .previewValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 1.0625rem;
-  font-weight: 800;
-  color: var(--sb-house);
+  font-weight: 600;
+  color: var(--ink-deep);
 }
 
 .previewRight {
@@ -246,19 +252,21 @@
 }
 
 .previewCashback {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 1.0625rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--sb-green);
 }
 
-/* ── Guide Steps (When visited without ?code=) ── */
+/* ── Guide Steps ── */
 .guideStepsBox {
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: 4px;
   background: var(--surface);
   border: 1px solid var(--border);
   text-align: left;
@@ -276,11 +284,12 @@
 .guideStepNum {
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: 3px;
   background: var(--sb-house);
   color: var(--sb-gold);
+  font-family: var(--font-mono);
   font-size: 0.7rem;
-  font-weight: 800;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -300,8 +309,9 @@
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--input-border);
-  border-radius: var(--radius-pill);
+  border-radius: 4px;
   background: var(--surface);
+  font-family: var(--font-mono);
   font-size: 0.8125rem;
   color: var(--ink-deep);
   outline: none;
@@ -309,20 +319,20 @@
 }
 
 .codeInput:focus {
-  border-color: var(--sb-accent);
+  border-color: var(--ink-deep);
   background: #FFFFFF;
 }
 
 .submitBtn {
   min-height: 44px;
   padding: 0 20px;
-  background: var(--sb-accent);
-  color: #FFFFFF;
-  border-radius: var(--radius-pill);
+  background: var(--ink-deep);
+  color: var(--ink-inverse);
+  border-radius: 4px;
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
-  transition: all var(--duration-fast);
+  transition: background var(--duration-fast);
 }
 
 .submitBtn:hover {
@@ -337,26 +347,17 @@
 }
 
 .linkBtnMuted:hover {
-  color: var(--sb-house);
+  color: var(--ink-deep);
 }
 
 /* ── Phone Prompt & Result States ── */
-.statusCircleIcon {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: var(--sb-mint);
-  color: var(--sb-green);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
+.statusCircleIcon,
 .successBadgeCircle {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
+  width: 58px;
+  height: 58px;
+  border-radius: 4px;
   background: var(--sb-mint);
+  border: 1px solid var(--sb-green);
   color: var(--sb-green);
   display: flex;
   align-items: center;
@@ -364,13 +365,14 @@
 }
 
 .errorCircleIcon {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: rgba(200, 32, 20, 0.1);
+  width: 58px;
+  height: 58px;
+  border-radius: 4px;
+  background: rgba(180, 35, 24, 0.08);
+  border: 1px solid rgba(180, 35, 24, 0.25);
   color: var(--error);
-  font-size: 1.75rem;
-  font-weight: 800;
+  font-size: 1.5rem;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -379,8 +381,9 @@
 .phoneErrorMsg {
   width: 100%;
   padding: 10px 14px;
-  border-radius: 10px;
-  background: rgba(200, 32, 20, 0.08);
+  border-radius: 4px;
+  background: rgba(180, 35, 24, 0.08);
+  border: 1px solid rgba(180, 35, 24, 0.25);
   color: var(--error);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -397,19 +400,20 @@
 .phoneInput {
   width: 100%;
   padding: 12px 16px;
-  border: 1.5px solid var(--input-border);
-  border-radius: 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
   background: var(--surface);
+  font-family: var(--font-mono);
   font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--sb-house);
+  font-weight: 600;
+  color: var(--ink-deep);
   text-align: center;
   letter-spacing: 0.06em;
   outline: none;
 }
 
 .phoneInput:focus {
-  border-color: var(--sb-accent);
+  border-color: var(--ink-deep);
   background: #FFFFFF;
 }
 
@@ -418,12 +422,12 @@
   width: 100%;
   min-height: 46px;
   padding: 12px 24px;
-  border-radius: var(--radius-pill);
-  background: var(--sb-accent);
-  color: #FFFFFF;
+  border-radius: 4px;
+  background: var(--ink-deep);
+  color: var(--ink-inverse);
   font-size: 0.9375rem;
-  font-weight: 700;
-  transition: all var(--duration-fast);
+  font-weight: 600;
+  transition: background var(--duration-fast);
 }
 
 .phoneLookupBtn:hover,
@@ -437,7 +441,7 @@
 }
 
 .registerLink {
-  color: var(--sb-accent);
+  color: var(--sb-green);
   font-weight: 700;
   text-decoration: underline;
 }
@@ -446,7 +450,7 @@
 .resultCard {
   width: 100%;
   margin-top: 8px;
-  border-radius: 12px;
+  border-radius: 4px;
   overflow: hidden;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -463,19 +467,23 @@
 }
 
 .resultCodeText {
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--sb-house);
+  font-weight: 600;
+  color: var(--ink-deep);
 }
 
 .resultValue {
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   color: var(--ink-deep);
 }
 
 .resultCashback {
-  font-weight: 800;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   color: var(--sb-green);
 }
 
@@ -485,21 +493,22 @@
   gap: 2px;
   padding: 10px 16px;
   background: var(--sb-gold-wash);
-  color: var(--sb-house);
+  color: var(--ink-deep);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .resultTotal {
   background: var(--sb-house);
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--ink-inverse-soft);
   border-bottom: none;
 }
 
 .resultTotalVal {
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.2rem;
+  font-weight: 600;
   color: var(--sb-gold);
 }
 

@@ -3,7 +3,7 @@
   inset: 0;
   z-index: 200;
   background: var(--surface-overlay);
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(2px);
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--duration-normal) var(--ease-out),
@@ -24,26 +24,28 @@
   width: 100%;
   max-width: 420px;
   background: var(--surface);
+  border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   transform: translateX(-100%);
   transition: transform var(--duration-slow) var(--ease-out);
   overflow: hidden;
-  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.18);
+  box-shadow: 8px 0 28px rgba(24, 22, 20, 0.14);
 }
 
 .panel.open {
   transform: translateX(0);
 }
 
-/* ── House Green Header ── */
+/* ── Deep Espresso Header ── */
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: var(--space-4) var(--space-5);
   background: var(--sb-house);
-  color: #FFFFFF;
+  color: var(--ink-inverse);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   flex-shrink: 0;
 }
 
@@ -54,10 +56,11 @@
 }
 
 .headerStar {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: rgba(203, 162, 88, 0.18);
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  background: rgba(158, 110, 54, 0.2);
+  border: 1px solid rgba(158, 110, 54, 0.4);
   color: var(--sb-gold);
   display: inline-flex;
   align-items: center;
@@ -65,34 +68,36 @@
 }
 
 .title {
-  font-family: var(--font-sans);
-  font-size: 1.125rem;
-  font-weight: 800;
-  color: #FFFFFF;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink-inverse);
   line-height: 1.2;
 }
 
 .subtitle {
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   color: var(--sb-gold);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .closeBtn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.8);
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink-inverse-soft);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   transition: all var(--duration-fast);
 }
 
 .closeBtn:hover {
-  background: rgba(255, 255, 255, 0.18);
-  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--ink-inverse);
 }
 
 .content {
@@ -104,14 +109,15 @@
   gap: var(--space-4);
 }
 
-/* ── Starbucks House Green Member Card ── */
+/* ── Deep Espresso Member Card ── */
 .memberHeroCard {
   background: var(--sb-house);
-  color: #FFFFFF;
-  border-radius: 12px;
+  color: var(--ink-inverse);
+  border-radius: 4px;
   padding: var(--space-5);
-  border-top: 4px solid var(--sb-gold);
-  box-shadow: var(--shadow-md);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 2px solid var(--sb-gold);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -124,17 +130,18 @@
 }
 
 .avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--sb-accent);
+  width: 42px;
+  height: 42px;
+  border-radius: 4px;
+  background: var(--sb-green);
   color: #FFFFFF;
-  border: 2px solid var(--sb-gold);
+  border: 1px solid var(--sb-gold);
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: var(--font-serif);
   font-size: 1.125rem;
-  font-weight: 800;
+  font-weight: 600;
   flex-shrink: 0;
 }
 
@@ -147,12 +154,13 @@
 
 .userName {
   font-size: 0.9375rem;
-  font-weight: 700;
-  color: #FFFFFF;
+  font-weight: 600;
+  color: var(--ink-inverse);
 }
 
 .userEmail {
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   color: var(--ink-inverse-soft);
 }
 
@@ -160,13 +168,14 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background: rgba(203, 162, 88, 0.2);
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: rgba(158, 110, 54, 0.22);
   border: 1px solid var(--sb-gold);
   color: var(--sb-gold);
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -190,20 +199,22 @@
 }
 
 .pointsValue {
-  font-family: var(--font-serif);
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.6rem;
+  font-weight: 600;
   color: var(--sb-gold);
   line-height: 1.15;
 }
 
 .cashbackPill {
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
+  padding: 4px 8px;
+  border-radius: 3px;
   background: rgba(255, 255, 255, 0.1);
   color: var(--sb-mint);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
 /* ── Quick QR Scan Button ── */
@@ -211,18 +222,17 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--sb-accent);
+  padding: 13px 16px;
+  border-radius: 4px;
+  background: var(--sb-green);
   color: #FFFFFF;
   text-align: left;
-  box-shadow: 0 4px 12px rgba(0, 117, 74, 0.22);
-  transition: all var(--duration-fast) var(--ease-out);
+  box-shadow: none;
+  transition: background var(--duration-fast) var(--ease-out);
 }
 
 .scanActionBtn:hover {
-  background: var(--sb-green);
-  transform: translateY(-1px);
+  background: var(--sb-accent-hover);
 }
 
 .scanActionBtn:active {
@@ -230,10 +240,10 @@
 }
 
 .scanActionIcon {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
+  width: 38px;
+  height: 38px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -247,8 +257,8 @@
 }
 
 .actionText strong {
-  font-size: 0.9375rem;
-  font-weight: 700;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .actionText small {
@@ -258,10 +268,11 @@
 
 /* ── Progress Card ── */
 .progressCard {
-  background: #FFFFFF;
-  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
   padding: var(--space-4);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
 }
 
 .progressHeader {
@@ -277,34 +288,38 @@
 }
 
 .progressLabel strong {
-  color: var(--sb-house);
+  color: var(--ink-deep);
 }
 
 .progressPercent {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--sb-green);
 }
 
 .progressBar {
-  height: 8px;
+  height: 6px;
   background: var(--surface-dim);
-  border-radius: var(--radius-pill);
+  border-radius: 2px;
   overflow: hidden;
   margin-bottom: 8px;
 }
 
 .progressFill {
   height: 100%;
-  background: var(--sb-accent);
-  border-radius: var(--radius-pill);
-  transition: width 0.8s var(--ease-out);
+  background: var(--sb-green);
+  border-radius: 2px;
+  transition: width 0.6s var(--ease-out);
 }
 
 .progressFooter {
   display: flex;
   justify-content: space-between;
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
   color: var(--ink-muted);
 }
 
@@ -314,36 +329,37 @@
   justify-content: center;
   gap: 8px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 4px;
   background: var(--sb-gold-wash);
   border: 1px solid var(--sb-gold);
-  color: var(--sb-house);
+  color: var(--ink-deep);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
-/* ── Pill Tab Switcher ── */
+/* ── Segmented Tab Switcher ── */
 .tabButtons {
   display: flex;
   background: var(--surface-dim);
-  padding: 4px;
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  padding: 3px;
+  border-radius: 4px;
   gap: 4px;
 }
 
 .tabBtn {
   flex: 1;
   padding: 8px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: 3px;
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-muted);
   transition: all var(--duration-fast);
 }
 
 .tabBtnActive {
-  background: #FFFFFF;
-  color: var(--sb-house);
+  background: var(--surface-card);
+  color: var(--ink-deep);
   box-shadow: var(--shadow-sm);
 }
 
@@ -359,15 +375,16 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
-  border-radius: 12px;
-  background: #FFFFFF;
-  box-shadow: var(--shadow-card);
+  border-radius: 4px;
+  border: 1px solid var(--border-light);
+  background: var(--surface-card);
+  box-shadow: none;
 }
 
 .txIconWrap {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -380,8 +397,8 @@
 }
 
 .txIconNeg {
-  background: var(--surface);
-  color: var(--sb-house);
+  background: var(--surface-dim);
+  color: var(--ink-deep);
 }
 
 .txDetails {
@@ -394,7 +411,7 @@
 
 .txDesc {
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-deep);
   white-space: nowrap;
   overflow: hidden;
@@ -402,13 +419,16 @@
 }
 
 .txDate {
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
   color: var(--ink-muted);
 }
 
 .txAmount {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -423,9 +443,10 @@
 .txEmpty {
   text-align: center;
   padding: var(--space-6) var(--space-4);
-  background: #FFFFFF;
-  border-radius: 12px;
-  box-shadow: var(--shadow-card);
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: none;
   color: var(--ink-muted);
   font-size: 0.8125rem;
   line-height: 1.5;
@@ -439,11 +460,12 @@
 }
 
 .sectionTitle {
-  font-size: 0.8125rem;
-  font-weight: 800;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--sb-house);
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
   margin-bottom: 4px;
 }
 
@@ -452,21 +474,21 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
-  border-radius: 12px;
-  background: #FFFFFF;
-  box-shadow: var(--shadow-card);
-  border: 1.5px solid transparent;
+  border-radius: 4px;
+  background: var(--surface-card);
+  box-shadow: none;
+  border: 1px solid var(--border-light);
 }
 
 .tierItemActive {
-  border-color: var(--sb-accent);
-  background: rgba(212, 233, 226, 0.35);
+  border-color: var(--sb-green);
+  background: var(--sb-mint);
 }
 
 .tierIcon {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
   background: var(--sb-gold-wash);
   color: var(--sb-gold-deep);
   display: inline-flex;
@@ -483,8 +505,9 @@
 }
 
 .tierName {
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  font-weight: 600;
   color: var(--ink-deep);
 }
 
@@ -494,8 +517,10 @@
 }
 
 .tierBonus {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--sb-green);
   white-space: nowrap;
 }
@@ -503,10 +528,10 @@
 /* ── Guest Welcome Card ── */
 .guestWelcomeCard {
   background: var(--sb-house);
-  color: #FFFFFF;
-  border-radius: 12px;
+  color: var(--ink-inverse);
+  border-radius: 4px;
   padding: var(--space-5);
-  border-top: 4px solid var(--sb-gold);
+  border-top: 2px solid var(--sb-gold);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -515,11 +540,11 @@
 }
 
 .guestLogoCircle {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   background: #FFFFFF;
-  border: 2px solid var(--sb-gold);
+  border: 1px solid var(--sb-gold);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -527,8 +552,9 @@
 }
 
 .guestEyebrow {
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.1em;
   color: var(--sb-gold);
 }
@@ -536,8 +562,8 @@
 .guestWelcomeTitle {
   font-family: var(--font-serif);
   font-size: 1.25rem;
-  font-weight: 700;
-  color: #FFFFFF;
+  font-weight: 600;
+  color: var(--ink-inverse);
 }
 
 .guestWelcomeDesc {
@@ -547,7 +573,7 @@
 }
 
 .guestWelcomeDesc strong {
-  color: var(--sb-gold-light);
+  color: var(--ink-inverse);
 }
 
 .guestActionRow {
@@ -562,11 +588,11 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 18px;
-  border-radius: var(--radius-pill);
-  background: var(--sb-accent);
+  border-radius: 4px;
+  background: var(--sb-green);
   color: #FFFFFF;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -575,7 +601,7 @@
 }
 
 .registerBtnPrimary:hover {
-  background: var(--sb-mint);
+  background: var(--ink-inverse);
   color: var(--sb-house);
 }
 
@@ -587,38 +613,38 @@
   width: 100%;
   min-height: 42px;
   padding: 8px 18px;
-  border-radius: var(--radius-pill);
+  border-radius: 4px;
   background: transparent;
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: var(--ink-inverse);
+  border: 1px solid rgba(248, 246, 241, 0.4);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   transition: all var(--duration-fast);
 }
 
 .loginBtnSecondary:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(248, 246, 241, 0.1);
 }
 
 .authSection {
   margin-top: auto;
   padding-top: var(--space-3);
-  border-top: 1px solid var(--surface-dim);
+  border-top: 1px solid var(--border);
 }
 
 .signOutBtn {
   width: 100%;
   min-height: 40px;
   padding: 8px 16px;
-  border-radius: var(--radius-pill);
+  border-radius: 4px;
   background: transparent;
   border: 1px solid var(--error);
   color: var(--error);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   transition: all var(--duration-fast);
 }
 
 .signOutBtn:hover {
-  background: rgba(200, 32, 20, 0.08);
+  background: rgba(180, 35, 24, 0.08);
 }

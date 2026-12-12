@@ -215,8 +215,8 @@
 
 .pointsTag {
   font-weight: 700;
-  color: #1b8a5a;
-  background: #e6f6ee;
+  color: var(--sb-accent);
+  background: var(--sb-mint);
   padding: 3px 8px;
   border-radius: var(--radius-sm);
   display: inline-block;
@@ -246,7 +246,7 @@
 }
 
 .primaryActionBtn:hover {
-  background: #9d5d25;
+  background: var(--sb-gold-deep);
 }
 
 /* Customer Detail View */
@@ -328,12 +328,12 @@
 }
 
 .quickPill:hover {
-  background: #e8eaed;
+  background: var(--surface-dim);
 }
 
 .previewBox {
   padding: var(--space-3);
-  background: #f8fafc;
+  background: var(--surface);
   border: 1px dashed var(--border);
   border-radius: var(--radius-md);
   margin-bottom: var(--space-4);
@@ -370,11 +370,11 @@
 }
 
 .addPointsBtn {
-  background: #1b8a5a;
+  background: var(--sb-accent);
 }
 
 .addPointsBtn:hover {
-  background: #156d47;
+  background: var(--sb-green);
 }
 
 /* Auto suggest dropdown */

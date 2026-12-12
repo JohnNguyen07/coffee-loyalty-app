@@ -26,22 +26,22 @@
   font-family: var(--font-serif, serif);
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--sb-house, #1e3932);
+  color: var(--sb-house, var(--sb-house));
   margin: 0;
 }
 
 .locationBadge {
   padding: 3px 10px;
   border-radius: var(--radius-pill, 9999px);
-  background: var(--sb-mint, #d4e9e2);
-  color: var(--sb-green, #00754a);
+  background: var(--sb-mint, var(--sb-mint));
+  color: var(--sb-green, var(--sb-accent));
   font-size: 0.75rem;
   font-weight: 700;
 }
 
 .subtitle {
   font-size: 0.875rem;
-  color: var(--ink-muted, #64748b);
+  color: var(--ink-muted, var(--ink-muted));
   margin: 0;
   line-height: 1.5;
 }
@@ -55,8 +55,8 @@
 
 .presetGroup {
   display: inline-flex;
-  background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e2e8f0);
+  background: var(--surface);
+  border: 1px solid var(--border, var(--border));
   border-radius: var(--radius-pill, 9999px);
   padding: 4px;
   gap: 4px;
@@ -69,28 +69,28 @@
   border-radius: var(--radius-pill, 9999px);
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--ink-muted, #64748b);
+  color: var(--ink-muted, var(--ink-muted));
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .presetBtn:hover {
-  color: var(--sb-house, #1e3932);
+  color: var(--sb-house, var(--sb-house));
   background: rgba(0, 0, 0, 0.04);
 }
 
 .presetBtnActive {
-  background: var(--sb-house, #1e3932) !important;
+  background: var(--sb-house, var(--sb-house)) !important;
   color: #ffffff !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: none;
 }
 
 .channelSelect {
   padding: 7px 12px;
   border-radius: 8px;
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--border, var(--border));
   background: #ffffff;
-  color: #1e293b;
+  color: var(--ink-deep);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -98,15 +98,15 @@
 }
 
 .channelSelect:focus {
-  border-color: var(--sb-accent, #00754a);
+  border-color: var(--sb-accent, var(--sb-accent));
 }
 
 .refreshBtn {
   padding: 7px 14px;
   border-radius: 8px;
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--border, var(--border));
   background: #ffffff;
-  color: #334155;
+  color: var(--ink-secondary);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -114,8 +114,8 @@
 }
 
 .refreshBtn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--surface);
+  border-color: var(--input-border);
 }
 
 /* ── Shift Banner Indicator ── */
@@ -125,9 +125,9 @@
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
   margin-bottom: 16px;
   flex-wrap: wrap;
 }
@@ -137,7 +137,7 @@
   align-items: center;
   gap: 8px;
   font-size: 0.8125rem;
-  color: #334155;
+  color: var(--ink-secondary);
 }
 
 .shiftOpenBadge {
@@ -158,8 +158,8 @@
   gap: 4px;
   padding: 3px 8px;
   border-radius: 999px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--surface-dim);
+  color: var(--ink-muted);
   font-weight: 700;
   font-size: 0.75rem;
 }
@@ -172,7 +172,7 @@
 .openShiftBtn {
   padding: 6px 14px;
   border-radius: 8px;
-  background: #00754a;
+  background: var(--sb-accent);
   color: #ffffff;
   border: none;
   font-size: 0.8125rem;
@@ -182,7 +182,7 @@
 }
 
 .openShiftBtn:hover {
-  background: #006241;
+  background: var(--sb-green);
 }
 
 .closeShiftBtn {
@@ -205,7 +205,7 @@
 .mainNavTabs {
   display: flex;
   gap: 6px;
-  border-bottom: 2px solid #e2e8f0;
+  border-bottom: 2px solid var(--border);
   margin-bottom: 20px;
 }
 
@@ -216,19 +216,19 @@
   border-bottom: 3px solid transparent;
   font-size: 0.9375rem;
   font-weight: 700;
-  color: #64748b;
+  color: var(--ink-muted);
   cursor: pointer;
   transition: all 0.15s ease;
   margin-bottom: -2px;
 }
 
 .navTabBtn:hover {
-  color: #0f172a;
+  color: var(--ink-deep);
 }
 
 .navTabBtnActive {
-  color: #006241 !important;
-  border-bottom-color: #006241 !important;
+  color: var(--sb-green) !important;
+  border-bottom-color: var(--sb-green) !important;
 }
 
 /* ── Custom Date Range Bar ── */
@@ -237,10 +237,10 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 16px;
-  background: #f8fafc;
+  background: var(--surface);
   padding: 8px 14px;
   border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   font-size: 0.8125rem;
   flex-wrap: wrap;
 }
@@ -248,14 +248,14 @@
 .dateInput {
   padding: 5px 10px;
   border-radius: 6px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--input-border);
   font-size: 0.8125rem;
 }
 
 .applyDateBtn {
   padding: 5px 12px;
   border-radius: 6px;
-  background: #006241;
+  background: var(--sb-green);
   color: #ffffff;
   border: none;
   font-size: 0.8125rem;
@@ -296,13 +296,13 @@
 
 .metricCard {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
   padding: 16px;
   display: flex;
   gap: 14px;
   align-items: flex-start;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: none;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -314,9 +314,9 @@
 .metricIconWrap {
   width: 44px;
   height: 44px;
-  border-radius: 10px;
+  border-radius: 4px;
   background: #f0fdf4;
-  color: #00754a;
+  color: var(--sb-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -347,7 +347,7 @@
   display: block;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--ink-muted);
   margin-bottom: 4px;
 }
 
@@ -361,18 +361,18 @@
 .metricNum {
   font-size: 1.35rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ink-deep);
 }
 
 .metricUnit {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--ink-light);
 }
 
 .metricSubInfo {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--ink-muted);
   line-height: 1.4;
 }
 
@@ -393,10 +393,10 @@
 .chartCard,
 .bestSellerCard {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
   padding: 18px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: none;
 }
 
 .cardHeader {
@@ -409,7 +409,7 @@
 .cardTitle {
   font-size: 1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ink-deep);
   margin: 0;
 }
 
@@ -418,8 +418,8 @@
   font-weight: 600;
   padding: 3px 8px;
   border-radius: 999px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--surface-dim);
+  color: var(--ink-secondary);
 }
 
 /* Hourly Bar Chart Visual */
@@ -445,18 +445,18 @@
 .hourlyBar {
   width: 100%;
   max-width: 18px;
-  background: #00754a;
+  background: var(--sb-accent);
   border-radius: 4px 4px 0 0;
   transition: height 0.3s ease, background 0.15s ease;
 }
 
 .hourlyBar:hover {
-  background: #006241;
+  background: var(--sb-green);
 }
 
 .hourlyBarLabel {
   font-size: 0.65rem;
-  color: #64748b;
+  color: var(--ink-muted);
   margin-top: 6px;
   white-space: nowrap;
 }
@@ -464,7 +464,7 @@
 .hourlyBarVal {
   font-size: 0.65rem;
   font-weight: 700;
-  color: #00754a;
+  color: var(--sb-accent);
   margin-bottom: 3px;
 }
 
@@ -481,7 +481,7 @@
   align-items: center;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #f8fafc;
+  background: var(--surface);
   font-size: 0.8125rem;
 }
 
@@ -489,7 +489,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #00754a;
+  background: var(--sb-accent);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -501,12 +501,12 @@
 
 .bestSellerName {
   font-weight: 700;
-  color: #1e293b;
+  color: var(--ink-deep);
 }
 
 .bestSellerCategory {
   font-size: 0.72rem;
-  color: #64748b;
+  color: var(--ink-muted);
   margin-left: 6px;
 }
 
@@ -516,13 +516,13 @@
 
 .bestSellerQty {
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ink-deep);
 }
 
 .bestSellerRev {
   display: block;
   font-size: 0.75rem;
-  color: #00754a;
+  color: var(--sb-accent);
   font-weight: 700;
 }
 
@@ -576,16 +576,16 @@
 /* ── Tables ── */
 .tableSection {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: none;
   margin-bottom: 24px;
 }
 
 .tableHeaderBar {
   padding: 14px 18px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -596,13 +596,13 @@
 .tableSectionTitle {
   font-size: 1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ink-deep);
   margin: 0;
 }
 
 .tableSectionSub {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--ink-muted);
   margin: 2px 0 0 0;
 }
 
@@ -615,7 +615,7 @@
 .searchInput {
   padding: 6px 12px;
   border-radius: 6px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--input-border);
   font-size: 0.8125rem;
   outline: none;
 }
@@ -627,36 +627,36 @@
 }
 
 .revenueTable th {
-  background: #f8fafc;
-  color: #475569;
+  background: var(--surface);
+  color: var(--ink-secondary);
   font-weight: 700;
   text-align: left;
   padding: 10px 14px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .revenueTable td {
   padding: 12px 14px;
-  border-bottom: 1px solid #f1f5f9;
-  color: #1e293b;
+  border-bottom: 1px solid var(--surface-dim);
+  color: var(--ink-deep);
   vertical-align: middle;
 }
 
 .revenueTable tr:hover td {
-  background: #fbfcfe;
+  background: var(--surface-cool);
 }
 
 .codeMono {
   font-family: monospace;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ink-deep);
 }
 
 .dateCell {
   display: block;
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: var(--ink-light);
 }
 
 .receiptBadge {
@@ -682,7 +682,7 @@
 .tableEmpty {
   padding: 32px;
   text-align: center;
-  color: #94a3b8;
+  color: var(--ink-light);
   font-size: 0.875rem;
 }
 
@@ -690,10 +690,10 @@
 .activeShiftCard {
   background: #ffffff;
   border: 2px solid #bbf7d0;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 20px;
   margin-bottom: 24px;
-  box-shadow: 0 2px 6px rgba(0, 117, 74, 0.08);
+  box-shadow: none;
 }
 
 .activeShiftHeader {
@@ -711,16 +711,16 @@
 }
 
 .shiftStatBox {
-  background: #f8fafc;
+  background: var(--surface);
   padding: 12px;
   border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
 }
 
 .shiftStatBox strong {
   display: block;
   font-size: 1.15rem;
-  color: #0f172a;
+  color: var(--ink-deep);
   margin-top: 4px;
 }
 
@@ -730,7 +730,7 @@
 }
 
 .expectedBox strong {
-  color: #006241;
+  color: var(--sb-green);
 }
 
 /* ── MODALS (General, Voucher, Shift Close & Denomination Counter) ── */
@@ -748,7 +748,7 @@
 
 .modalCard {
   background: #ffffff;
-  border-radius: 14px;
+  border-radius: 4px;
   width: 100%;
   max-width: 540px;
   max-height: 90vh;
@@ -758,7 +758,7 @@
 
 .modalHeader {
   padding: 16px 20px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -767,7 +767,7 @@
 .modalTitle {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ink-deep);
   margin: 0;
 }
 
@@ -775,7 +775,7 @@
   background: none;
   border: none;
   font-size: 1.4rem;
-  color: #94a3b8;
+  color: var(--ink-light);
   cursor: pointer;
   padding: 0;
   line-height: 1;
@@ -793,7 +793,7 @@
   display: block;
   font-size: 0.8125rem;
   font-weight: 700;
-  color: #334155;
+  color: var(--ink-secondary);
   margin-bottom: 5px;
 }
 
@@ -802,7 +802,7 @@
   width: 100%;
   padding: 9px 12px;
   border-radius: 8px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--input-border);
   font-size: 0.875rem;
   outline: none;
   background: #ffffff;
@@ -810,7 +810,7 @@
 
 .formInput:focus,
 .formSelect:focus {
-  border-color: #00754a;
+  border-color: var(--sb-accent);
 }
 
 .modalFooter {
@@ -823,7 +823,7 @@
 .submitBtn {
   padding: 9px 20px;
   border-radius: 8px;
-  background: #00754a;
+  background: var(--sb-accent);
   color: #ffffff;
   border: none;
   font-size: 0.875rem;
@@ -834,8 +834,8 @@
 .cancelModalBtn {
   padding: 9px 16px;
   border-radius: 8px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--surface-dim);
+  color: var(--ink-secondary);
   border: none;
   font-size: 0.875rem;
   font-weight: 600;
@@ -852,13 +852,13 @@
 .denominationTable th,
 .denominationTable td {
   padding: 6px 8px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   font-size: 0.8125rem;
 }
 
 .denominationTable th {
-  background: #f8fafc;
-  color: #475569;
+  background: var(--surface);
+  color: var(--ink-secondary);
   font-weight: 700;
 }
 
@@ -866,7 +866,7 @@
   width: 70px;
   padding: 4px 6px;
   border-radius: 4px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--input-border);
   font-size: 0.8125rem;
   text-align: right;
 }
@@ -874,7 +874,7 @@
 /* ── Thermal Receipt Z-Report Modal Preview ── */
 .thermalReceipt {
   background: #ffffff;
-  border: 1px dashed #94a3b8;
+  border: 1px dashed var(--ink-light);
   padding: 16px;
   font-family: monospace;
   font-size: 0.78rem;
@@ -914,7 +914,7 @@
   gap: 6px;
   padding: 10px 18px;
   border-radius: 8px;
-  background: #006241;
+  background: var(--sb-green);
   color: #ffffff;
   border: none;
   font-size: 0.875rem;
@@ -928,11 +928,11 @@
 .netCashflowStrip {
   background: #ffffff;
   border: 1px solid #d1fae5;
-  border-left: 4px solid #00754a;
-  border-radius: 12px;
+  border-left: 4px solid var(--sb-accent);
+  border-radius: 4px;
   padding: 16px 18px;
   margin-bottom: 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: none;
 }
 
 .netCashflowHeader {
@@ -951,8 +951,8 @@
 }
 
 .netCashflowItem {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
 }
@@ -966,14 +966,14 @@
   display: block;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--ink-muted);
   margin-bottom: 4px;
 }
 
 .netCashflowValue {
   font-size: 1.05rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ink-deep);
 }
 
 /* ── Breakdown Progress Lists ── */
@@ -994,20 +994,20 @@
   justify-content: space-between;
   align-items: center;
   font-size: 0.8125rem;
-  color: #1e293b;
+  color: var(--ink-deep);
 }
 
 .progressTrack {
   width: 100%;
   height: 8px;
-  background: #f1f5f9;
+  background: var(--surface-dim);
   border-radius: 999px;
   overflow: hidden;
 }
 
 .progressFill {
   height: 100%;
-  background: #00754a;
+  background: var(--sb-accent);
   border-radius: 999px;
   transition: width 0.25s ease;
 }
@@ -1031,8 +1031,8 @@
   gap: 8px;
   align-items: center;
   padding: 12px 18px;
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
 .voidedRow td {
@@ -1044,8 +1044,8 @@
   display: inline-block;
   padding: 2px 8px;
   border-radius: 6px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--surface-dim);
+  color: var(--ink-muted);
   font-weight: 700;
   font-size: 0.72rem;
   text-decoration: line-through;
@@ -1060,9 +1060,9 @@
 .smallActionBtn {
   padding: 4px 8px;
   border-radius: 6px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--input-border);
   background: #ffffff;
-  color: #334155;
+  color: var(--ink-secondary);
   font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
@@ -1070,7 +1070,7 @@
 }
 
 .smallActionBtn:hover {
-  background: #f1f5f9;
+  background: var(--surface-dim);
 }
 
 .smallDangerBtn {
@@ -1093,15 +1093,15 @@
   padding: 7px 14px;
   border-radius: 8px;
   background: #ffffff;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
+  color: var(--ink-deep);
+  border: 1px solid var(--input-border);
   font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .midCheckBtn:hover {
-  background: #f8fafc;
+  background: var(--surface);
 }
 
 .warningBanner {
@@ -1120,7 +1120,7 @@
   align-items: center;
   gap: 8px;
   font-size: 0.8125rem;
-  color: #334155;
+  color: var(--ink-secondary);
   font-weight: 600;
   margin-bottom: 14px;
   cursor: pointer;

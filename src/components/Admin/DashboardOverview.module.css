@@ -9,16 +9,16 @@
 }
 
 .welcomeTitle {
-  font-family: var(--font-serif, serif);
-  font-size: 1.65rem;
-  font-weight: 700;
-  color: var(--sb-house, #1e3932);
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 500;
+  color: var(--ink-deep);
   margin: 0 0 6px 0;
 }
 
 .welcomeDesc {
   font-size: 0.9rem;
-  color: #64748b;
+  color: var(--ink-muted);
   margin: 0;
   line-height: 1.5;
 }
@@ -27,25 +27,24 @@
 .metricsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
+  gap: 14px;
   margin-bottom: 28px;
 }
 
 .metricCard {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 20px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: none;
+  transition: border-color 0.15s ease;
 }
 
 .metricCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border-color: var(--ink-deep);
 }
 
 .metricHeader {
@@ -55,74 +54,78 @@
 }
 
 .metricLabel {
-  font-size: 0.775rem;
-  font-weight: 700;
-  color: #64748b;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .metricIconWrap {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: #f1f5f9;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  background: var(--surface-dim);
+  border: 1px solid var(--border-light);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #475569;
+  color: var(--sb-green);
 }
 
 .metricValue {
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: #0f172a;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--ink-deep);
   letter-spacing: -0.02em;
 }
 
 .metricSub {
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--ink-muted);
 }
 
 /* ── Actions Grid ── */
 .sectionTitle {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 16px 0;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink-deep);
+  margin: 0 0 14px 0;
 }
 
 .actionsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
+  gap: 14px;
   margin-bottom: 28px;
 }
 
 .actionCard {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 20px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   cursor: pointer;
   text-align: left;
   transition: all 0.15s ease;
 }
 
 .actionCard:hover {
-  border-color: var(--sb-green, #00754a);
-  background: #fafdfb;
-  transform: translateY(-2px);
+  border-color: var(--ink-deep);
+  background: var(--surface-cool);
 }
 
 .actionCardTitle {
   font-size: 1rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--ink-deep);
   margin: 0;
   display: flex;
   align-items: center;
@@ -131,15 +134,15 @@
 
 .actionCardDesc {
   font-size: 0.825rem;
-  color: #64748b;
+  color: var(--ink-muted);
   margin: 0;
   line-height: 1.5;
 }
 
 .actionLinkText {
   font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--sb-green, #00754a);
+  font-weight: 600;
+  color: var(--sb-green);
   margin-top: auto;
   display: inline-flex;
   align-items: center;
@@ -148,10 +151,10 @@
 
 /* ── Notice / Status Card ── */
 .noticeCard {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 18px 22px;
+  background: var(--surface-dim);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -168,13 +171,12 @@
 .noticeTitle {
   font-size: 0.875rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--ink-deep);
   margin: 0;
 }
 
 .noticeDesc {
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--ink-muted);
   margin: 0;
 }
-

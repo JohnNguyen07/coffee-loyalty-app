@@ -113,19 +113,6 @@ export const menuData: MenuCategory[] = [
         ],
       },
       {
-        id: 'cold-brew-strawberry',
-        name: 'Cold Brew Strawberry',
-        description: 'Hòa quyện dâu tây chua ngọt thanh mát',
-        category: 'Cold Brew',
-        categorySlug: 'cold-brew',
-        imageUrl: '/menu/cold-brew-strawberry.png',
-        tag: 'Strawberry',
-        sizes: [
-          { label: 'M', price: 35000 },
-          { label: 'L', price: 40000 },
-        ],
-      },
-      {
         id: 'cold-brew-buoi-hong',
         name: 'Cold Brew Bưởi Hồng',
         description: 'Hương bưởi hồng tươi mới, sảng khoái',
@@ -159,18 +146,6 @@ export const menuData: MenuCategory[] = [
         categorySlug: 'cold-brew',
         imageUrl: '/menu/cold-brew-chanh-vang.png',
         tag: 'Refreshing',
-        sizes: [
-          { label: 'M', price: 30000 },
-          { label: 'L', price: 35000 },
-        ],
-      },
-      {
-        id: 'cold-brew-nuoc-dua',
-        name: 'Cold Brew Nước Dừa',
-        description: 'Cà phê ủ lạnh dùng với nước dừa tươi',
-        category: 'Cold Brew',
-        categorySlug: 'cold-brew',
-        tag: 'Tropical',
         sizes: [
           { label: 'M', price: 30000 },
           { label: 'L', price: 35000 },
@@ -226,18 +201,6 @@ export const menuData: MenuCategory[] = [
         ],
       },
       {
-        id: 'matcha-coco',
-        name: 'Matcha Coco',
-        description: '5g matcha kết hợp với nước dừa',
-        category: 'Matcha',
-        categorySlug: 'matcha',
-        tag: 'Light & Fresh',
-        hasMilkChoice: false,
-        sizes: [
-          { label: 'M', price: 40000 },
-        ],
-      },
-      {
         id: 'matcha-cold-whisk',
         name: 'Matcha Cold Whisk',
         description: '7g matcha đánh lạnh · Sữa thanh trùng / Sữa Oat',
@@ -282,6 +245,50 @@ export const menuData: MenuCategory[] = [
         tag: 'Zero Sugar',
         sizes: [
           { label: 'Chai', price: 70000 },
+        ],
+      },
+      {
+        id: 'cold-brew-dau-tam-chai',
+        name: 'Cold Brew Dâu Tằm',
+        description: 'Bottled Craft · Cà phê ủ lạnh dâu tằm đóng chai',
+        category: 'Cold Brew Chai',
+        categorySlug: 'cold-brew-chai',
+        tag: 'Dâu Tằm',
+        sizes: [
+          { label: 'Chai', price: 80000 },
+        ],
+      },
+      {
+        id: 'cold-brew-vanilla-chai',
+        name: 'Cold Brew Vanilla',
+        description: 'Bottled Craft · Cà phê ủ lạnh hương vani béo dịu đóng chai',
+        category: 'Cold Brew Chai',
+        categorySlug: 'cold-brew-chai',
+        tag: 'Vanilla',
+        sizes: [
+          { label: 'Chai', price: 85000 },
+        ],
+      },
+      {
+        id: 'cold-brew-salted-caramel-chai',
+        name: 'Cold Brew Salted Caramel',
+        description: 'Bottled Craft · Cà phê ủ lạnh caramel muối đóng chai',
+        category: 'Cold Brew Chai',
+        categorySlug: 'cold-brew-chai',
+        tag: 'Salted Caramel',
+        sizes: [
+          { label: 'Chai', price: 80000 },
+        ],
+      },
+      {
+        id: 'cold-brew-pistachio-chai',
+        name: 'Cold Brew Pistachio',
+        description: 'Bottled Craft · Cà phê ủ lạnh hạt dẻ cười pistachio đóng chai',
+        category: 'Cold Brew Chai',
+        categorySlug: 'cold-brew-chai',
+        tag: 'Pistachio',
+        sizes: [
+          { label: 'Chai', price: 85000 },
         ],
       },
     ],

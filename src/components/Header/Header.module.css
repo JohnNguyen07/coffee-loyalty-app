@@ -5,7 +5,7 @@
   width: 100%;
 }
 
-/* ── 1. House Green Rewards Ceremony Strip ── */
+/* ── 1. Calm Espresso Rewards Strip ── */
 .rewardsStrip {
   background: var(--sb-house);
   color: var(--ink-inverse);
@@ -16,7 +16,7 @@
 .rewardsStripInner {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 7px var(--space-4);
+  padding: 7px var(--space-6);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -31,10 +31,10 @@
 }
 
 .goldStarBadge {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: rgba(203, 162, 88, 0.18);
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: rgba(158, 110, 54, 0.22);
   color: var(--sb-gold);
   display: inline-flex;
   align-items: center;
@@ -43,22 +43,24 @@
 }
 
 .rewardsStripText {
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--ink-inverse-soft);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .rewardsStripText strong {
-  color: var(--sb-gold);
+  color: var(--ink-inverse);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
   letter-spacing: 0.06em;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .rewardsStripRight {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex-shrink: 0;
 }
 
@@ -66,47 +68,50 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--sb-mint);
-  font-weight: 600;
+  color: var(--ink-inverse-soft);
+  font-weight: 500;
   text-decoration: none;
-  transition: color var(--duration-fast);
+  transition: color var(--duration-fast) var(--ease-out);
 }
 
 .stripActionLink:hover {
-  color: #ffffff;
+  color: var(--ink-inverse);
   text-decoration: underline;
 }
 
 .stripJoinPill {
-  padding: 3px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--sb-gold);
-  color: #1E3932;
-  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid var(--sb-gold);
+  color: var(--ink-inverse);
+  font-weight: 600;
   font-size: 0.7rem;
-  text-transform: uppercase;
   letter-spacing: 0.04em;
-  transition: transform var(--duration-fast), background var(--duration-fast);
+  text-transform: uppercase;
+  transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
 
 .stripJoinPill:hover {
-  background: var(--sb-gold-light);
+  background: var(--sb-gold);
+  color: var(--sb-house);
 }
 
 .stripJoinPill:active {
   transform: var(--button-active-scale);
 }
 
-/* ── 2. Global Nav (Starbucks Flagship White Surface + Triple Shadow) ── */
+/* ── 2. Flat Architectural Global Navigation ── */
 .globalNav {
-  background: #FFFFFF;
-  box-shadow: var(--shadow-nav);
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
 }
 
 .inner {
   max-width: 1280px;
   margin: 0 auto;
-  height: 76px;
+  height: 72px;
   padding: 0 var(--space-6);
   display: flex;
   align-items: center;
@@ -130,22 +135,21 @@
 }
 
 .logoWrap {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   background: #FFFFFF;
-  border: 2px solid var(--sb-green);
-  box-shadow: 0 2px 6px rgba(0, 98, 65, 0.14);
+  border: 1px solid var(--border);
   flex-shrink: 0;
-  transition: transform var(--duration-fast) var(--ease-out);
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 
 .logo:hover .logoWrap {
-  transform: scale(1.04);
+  border-color: var(--ink-deep);
 }
 
 .logoImg {
@@ -161,22 +165,23 @@
 }
 
 .logoText {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--sb-house);
+  font-weight: 600;
+  color: var(--ink-deep);
   letter-spacing: -0.02em;
 }
 
 .logoTagline {
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--sb-green);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
   margin-top: 2px;
 }
 
-/* Desktop Navigation Links (Starbucks Uppercase Tracking) */
+/* Desktop Navigation Links */
 .nav {
   display: none;
   align-items: center;
@@ -196,31 +201,31 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-deep);
+  letter-spacing: 0.07em;
+  color: var(--ink-muted);
   text-decoration: none;
   transition: color var(--duration-fast) var(--ease-out);
 }
 
 .navLink:hover {
-  color: var(--sb-accent);
+  color: var(--ink-deep);
 }
 
 .navActive {
-  color: var(--sb-green);
+  color: var(--ink-deep);
 }
 
 .navActive::after {
   content: '';
   position: absolute;
-  bottom: 0;
+  bottom: -1px;
   left: 0;
   right: 0;
-  height: 6px;
-  background: var(--sb-green);
+  height: 2px;
+  background: var(--ink-deep);
 }
 
 .navGoldStar {
@@ -231,21 +236,21 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .fbBtn {
   height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
+  padding: 0 12px;
+  border-radius: 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: var(--ink-deep);
+  color: var(--ink-secondary);
   background: transparent;
-  border: 1px solid rgba(0, 0, 0, 0.16);
-  font-size: 0.8125rem;
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
   font-weight: 600;
   transition: all var(--duration-fast) var(--ease-out);
   text-decoration: none;
@@ -254,6 +259,7 @@
 .fbBtn:hover {
   background: var(--surface);
   border-color: var(--ink-deep);
+  color: var(--ink-deep);
 }
 
 .fbBtn:active {
@@ -261,27 +267,42 @@
 }
 
 .fbBtn svg {
-  color: #1877F2;
+  color: currentColor;
 }
 
-@media (max-width: 640px) {
-  .fbBtn {
-    width: 36px;
-    padding: 0;
-  }
-  .fbBtnLabel {
-    display: none;
-  }
+.igBtn svg,
+.ttBtn svg {
+  color: currentColor;
 }
 
-/* Member / Login Pill Button */
+.grabBtn {
+  border-color: rgba(44, 74, 59, 0.35);
+  background: var(--sb-mint-soft);
+  color: var(--sb-green);
+}
+
+.grabBtn svg {
+  color: var(--sb-green);
+}
+
+.grabBtn:hover {
+  background: var(--sb-green);
+  border-color: var(--sb-green);
+  color: #FFFFFF;
+}
+
+.grabBtn:hover svg {
+  color: #FFFFFF;
+}
+
+/* Member / Login Hairline Button */
 .tierChip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 16px;
+  padding: 6px 14px;
   min-height: 36px;
-  border-radius: var(--radius-pill);
+  border-radius: 4px;
   background: transparent;
   border: 1px solid var(--ink-deep);
   color: var(--ink-deep);
@@ -291,7 +312,7 @@
 }
 
 .tierChip:hover {
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--surface-dim);
 }
 
 .tierChip:active {
@@ -301,11 +322,11 @@
 .tierChipMember {
   background: var(--sb-gold-wash);
   border-color: var(--sb-gold);
-  color: var(--sb-house);
+  color: var(--ink-deep);
 }
 
 .tierChipMember:hover {
-  background: #F4EBDC;
+  background: var(--surface-dim);
 }
 
 .tierChipIcon {
@@ -321,43 +342,45 @@
 
 .tierChipText {
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
 .tierNameText {
-  color: var(--sb-house);
+  color: var(--ink-deep);
 }
 
 .tierChipPoints {
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--sb-green);
-  color: #FFFFFF;
-  font-size: 0.75rem;
-  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--ink-deep);
+  color: var(--ink-inverse);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
-/* Cart Button */
+/* Cart Trigger */
 .cartBtn {
   position: relative;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--sb-house);
+  color: var(--ink-deep);
   background: var(--surface);
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
   transition: all var(--duration-fast) var(--ease-out);
 }
 
 .cartBtn:hover {
-  background: var(--sb-mint);
-  color: var(--sb-green);
+  background: var(--surface-dim);
+  border-color: var(--ink-deep);
 }
 
 .cartBtn:active {
@@ -365,46 +388,49 @@
 }
 
 .cartBtnActive {
-  background: var(--sb-accent);
-  color: #FFFFFF;
-  box-shadow: 0 2px 8px rgba(0, 117, 74, 0.28);
+  background: var(--ink-deep);
+  border-color: var(--ink-deep);
+  color: var(--ink-inverse);
 }
 
 .cartBtnActive:hover {
   background: var(--sb-green);
+  border-color: var(--sb-green);
   color: #FFFFFF;
 }
 
 .cartBtn.bouncing {
-  animation: cartBounce 0.4s var(--ease-spring);
+  animation: cartBounce 0.3s var(--ease-out);
 }
 
 .badge {
   position: absolute;
-  top: -3px;
-  right: -3px;
-  min-width: 20px;
-  height: 20px;
+  top: -6px;
+  right: -6px;
+  min-width: 19px;
+  height: 19px;
   padding: 0 5px;
-  border-radius: var(--radius-pill);
-  background: var(--sb-gold);
-  color: var(--sb-house);
-  border: 2px solid #FFFFFF;
+  border-radius: 9999px;
+  background: var(--sb-green);
+  color: #FFFFFF;
+  border: 1.5px solid var(--surface-card);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.6875rem;
-  font-weight: 800;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
 }
 
-/* ── 3. Mobile Sub-Navigation Bar ── */
+/* ── 3. Mobile Sub-Navigation Bar (>=44px Touch Targets) ── */
 .mobileSubNav {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  background: #FAF9F6;
-  border-top: 1px solid var(--surface-dim);
+  background: var(--surface);
+  border-top: 1px solid var(--border-light);
   padding: 0 var(--space-2);
 }
 
@@ -422,7 +448,7 @@
   justify-content: center;
   gap: 5px;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-muted);
   position: relative;
   padding: 0 6px;
@@ -430,64 +456,23 @@
 }
 
 .mobileNavActive {
-  color: var(--sb-green);
+  color: var(--ink-deep);
+  font-weight: 700;
 }
 
 .mobileNavActive::after {
   content: '';
   position: absolute;
   bottom: 0;
-  left: 16%;
-  right: 16%;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--sb-green);
-}
-
-@media (max-width: 640px) {
-  .inner {
-    height: 64px;
-    padding: 0 var(--space-4);
-  }
-  .rewardsStripRight .stripActionLink {
-    display: none;
-  }
-  .tierNameText {
-    display: none;
-  }
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  background: var(--ink-deep);
 }
 
 @keyframes cartBounce {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.18); }
-}
-
-.igBtn svg {
-  color: #E1306C;
-}
-
-.ttBtn svg {
-  color: #111111;
-}
-
-.grabBtn {
-  border-color: rgba(0, 177, 79, 0.38);
-  background: rgba(0, 177, 79, 0.08);
-  color: #007A37;
-}
-
-.grabBtn svg {
-  color: #00B14F;
-}
-
-.grabBtn:hover {
-  background: #00873D;
-  border-color: #00873D;
-  color: #FFFFFF;
-}
-
-.grabBtn:hover svg {
-  color: #FFFFFF;
+  50% { transform: scale(1.1); }
 }
 
 @media (max-width: 1024px) {
@@ -501,8 +486,14 @@
 }
 
 @media (max-width: 640px) {
+  .rewardsStripInner {
+    padding: 7px var(--space-4);
+  }
+  .rewardsStripRight .stripActionLink {
+    display: none;
+  }
   .inner {
-    height: 64px;
+    height: 62px;
     padding: 0 12px;
     gap: 8px;
   }
@@ -518,7 +509,7 @@
   }
   .grabBtn {
     width: auto;
-    height: 34px;
+    height: 36px;
     padding: 0 10px;
     flex-shrink: 0;
   }
@@ -526,9 +517,12 @@
     display: inline;
     font-size: 0.75rem;
   }
+  .tierNameText {
+    display: none;
+  }
   .tierChip {
     padding: 5px 10px;
-    min-height: 34px;
+    min-height: 36px;
     white-space: nowrap;
     flex-shrink: 0;
   }
@@ -537,8 +531,8 @@
     gap: 4px;
   }
   .cartBtn {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     flex-shrink: 0;
   }
 }
@@ -552,8 +546,8 @@
     gap: 5px;
   }
   .grabBtn {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     padding: 0;
   }
   .grabBtn .fbBtnLabel {
@@ -561,7 +555,7 @@
   }
   .tierChip {
     padding: 4px 9px;
-    min-height: 32px;
+    min-height: 34px;
   }
   .tierChip:not(.tierChipMember) .tierChipIcon {
     display: none;

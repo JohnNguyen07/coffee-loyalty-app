@@ -22,6 +22,58 @@ export function DrinkIllustration({
   // Bottled Cold Brew (Apothecary Amber / Clear Craft Bottle)
   if (categorySlug === 'cold-brew-chai' || itemId.includes('chai') || itemId.includes('pure-black')) {
     const isLemon = itemId.includes('chanh');
+    const isMulberry = itemId.includes('dau-tam');
+    const isVanilla = itemId.includes('vanilla');
+    const isCaramel = itemId.includes('caramel');
+    const isPistachio = itemId.includes('pistachio');
+    const gradientId = `bottleLiquid-${itemId.replace(/[^a-zA-Z0-9_-]/g, '') || 'default'}`;
+
+    const haloColor = isLemon
+      ? 'rgba(203, 162, 88, 0.16)'
+      : isMulberry
+        ? 'rgba(139, 30, 63, 0.15)'
+        : isVanilla
+          ? 'rgba(235, 205, 148, 0.22)'
+          : isCaramel
+            ? 'rgba(196, 122, 44, 0.18)'
+            : isPistachio
+              ? 'rgba(124, 179, 66, 0.16)'
+              : 'rgba(30, 57, 50, 0.10)';
+
+    const labelSubtitle = isLemon
+      ? 'CITRUS BREW'
+      : isMulberry
+        ? 'MULBERRY BREW'
+        : isVanilla
+          ? 'VANILLA BREW'
+          : isCaramel
+            ? 'SALTED CARAMEL'
+            : isPistachio
+              ? 'PISTACHIO BREW'
+              : '18H PURE BREW';
+
+    const dotColor = isMulberry
+      ? '#9E2A4B'
+      : isVanilla
+        ? '#E7C88B'
+        : isCaramel
+          ? '#C67D30'
+          : isPistachio
+            ? '#7BA853'
+            : '#CBA258';
+
+    const liquidStops = isLemon
+      ? ['#5E2C14', '#3B1909', '#7C421C']
+      : isMulberry
+        ? ['#4A1424', '#260912', '#6C1D35']
+        : isVanilla
+          ? ['#4E3220', '#2E1A0E', '#754C30']
+          : isCaramel
+            ? ['#613314', '#391B08', '#8B4D1E']
+            : isPistachio
+              ? ['#2F3D23', '#1B2413', '#495E34']
+              : ['#23120B', '#160B06', '#2E170D'];
+
     return (
       <svg
         viewBox="0 0 140 140"
@@ -31,7 +83,7 @@ export function DrinkIllustration({
         aria-hidden="true"
       >
         {/* Soft ambient halo */}
-        <circle cx="70" cy="74" r="50" fill={isLemon ? 'rgba(203, 162, 88, 0.16)' : 'rgba(30, 57, 50, 0.10)'} />
+        <circle cx="70" cy="74" r="50" fill={haloColor} />
         {/* Bottle shadow */}
         <ellipse cx="70" cy="124" rx="28" ry="5" fill="rgba(0,0,0,0.12)" />
         {/* Lemon slice behind bottle if chanh vang */}
@@ -40,6 +92,22 @@ export function DrinkIllustration({
             <circle cx="18" cy="18" r="16" fill="#F4C430" stroke="#E5A910" strokeWidth="2" />
             <circle cx="18" cy="18" r="12" fill="#FFF7D6" />
             <path d="M18 6V30M6 18H30M9.5 9.5L26.5 26.5M26.5 9.5L9.5 26.5" stroke="#F4C430" strokeWidth="1.5" />
+          </g>
+        )}
+        {/* Mulberry accent behind bottle if dau tam */}
+        {isMulberry && (
+          <g transform="translate(86, 30)">
+            <circle cx="12" cy="12" r="9" fill="#6E1432" />
+            <circle cx="8" cy="10" r="3" fill="#9E2A4B" />
+            <circle cx="15" cy="9" r="3" fill="#8A1E40" />
+            <circle cx="12" cy="16" r="3" fill="#520D23" />
+          </g>
+        )}
+        {/* Pistachio accent behind bottle */}
+        {isPistachio && (
+          <g transform="translate(86, 28) rotate(15)">
+            <ellipse cx="12" cy="12" rx="10" ry="7" fill="#D9C8A9" stroke="#B69F78" strokeWidth="1.5" />
+            <ellipse cx="12" cy="12" rx="6.5" ry="4" fill="#89B35C" />
           </g>
         )}
         {/* Apothecary bottle body */}
@@ -52,29 +120,29 @@ export function DrinkIllustration({
         {/* Deep cold brew liquid */}
         <path
           d="M45.5 58C45.5 48 56 42 58 37H82C84 42 94.5 48 94.5 58V111C94.5 117.075 89.5751 122 83.5 122H56.5C50.4249 122 45.5 117.075 45.5 111V58Z"
-          fill="url(#bottleLiquid)"
+          fill={`url(#${gradientId})`}
         />
         {/* Bottle cap (Matte black wax/screw cap) */}
         <rect x="54" y="14" width="32" height="10" rx="3" fill="#1E3932" />
-        <rect x="56" y="24" width="28" height="3" fill="#CBA258" />
+        <rect x="56" y="24" width="28" height="3" fill={dotColor} />
         {/* Craft Minimalist Lab Label */}
-        <rect x="48" y="62" width="44" height="42" rx="4" fill="#F2F0EB" stroke="#CBA258" strokeWidth="1" />
+        <rect x="48" y="62" width="44" height="42" rx="4" fill="#F2F0EB" stroke={dotColor} strokeWidth="1" />
         <rect x="52" y="67" width="18" height="3" rx="1.5" fill="#006241" />
         <text x="52" y="81" fill="#1E3932" fontSize="8" fontWeight="800" fontFamily="sans-serif" letterSpacing="0.06em">
           Ủ LAB
         </text>
-        <text x="52" y="90" fill="#5C5F5D" fontSize="5.5" fontWeight="600" fontFamily="sans-serif">
-          {isLemon ? 'CITRUS BREW' : '18H PURE BREW'}
+        <text x="52" y="90" fill="#5C5F5D" fontSize="5" fontWeight="600" fontFamily="sans-serif">
+          {labelSubtitle}
         </text>
         <line x1="52" y1="95" x2="88" y2="95" stroke="#DFC49D" strokeWidth="1" />
-        <circle cx="84" cy="70" r="3" fill="#CBA258" />
+        <circle cx="84" cy="70" r="3" fill={dotColor} />
         {/* Glass highlight */}
         <path d="M49 54V112" stroke="rgba(255,255,255,0.28)" strokeWidth="2.5" strokeLinecap="round" />
         <defs>
-          <linearGradient id="bottleLiquid" x1="45" y1="40" x2="95" y2="122" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor={isLemon ? '#5E2C14' : '#23120B'} />
-            <stop offset="60%" stopColor={isLemon ? '#3B1909' : '#160B06'} />
-            <stop offset="100%" stopColor={isLemon ? '#7C421C' : '#2E170D'} />
+          <linearGradient id={gradientId} x1="45" y1="40" x2="95" y2="122" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor={liquidStops[0]} />
+            <stop offset="60%" stopColor={liquidStops[1]} />
+            <stop offset="100%" stopColor={liquidStops[2]} />
           </linearGradient>
         </defs>
       </svg>

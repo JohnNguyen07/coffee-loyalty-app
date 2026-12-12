@@ -448,6 +448,10 @@ function canonicalizeProductName(raw: string): string {
   if (lower === 'original cold brew') return 'Original Cold Brew';
   if (lower === 'cold brew cam sả' || lower === 'cold brew cam sa') return 'Cold Brew Cam Sả';
   if (lower === 'cold brew chanh vàng' || lower === 'cold brew chanh vang') return 'Cold Brew Chanh Vàng';
+  if (lower === 'cold brew dâu tằm' || lower === 'cold brew dau tam') return 'Cold Brew Dâu Tằm';
+  if (lower === 'cold brew vanilla') return 'Cold Brew Vanilla';
+  if (lower === 'cold brew salted caramel') return 'Cold Brew Salted Caramel';
+  if (lower === 'cold brew pistachio' || lower === 'cold brew pitaschio') return 'Cold Brew Pistachio';
   if (lower === 'cold brew nước dừa' || lower === 'cold brew nuoc dua') return 'Cold Brew Nước Dừa';
   if (lower === 'cold brew vải' || lower === 'cold brew vai') return 'Cold Brew Vải';
   if (lower === 'matcha latte') return 'Matcha Latte';

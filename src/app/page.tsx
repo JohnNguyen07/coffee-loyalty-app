@@ -107,23 +107,41 @@ export default function Home() {
       />
 
       <main className={styles.main}>
-        {/* ── NOTICE BANNER: LOYALTY PHONE AT COUNTER ── */}
-        <div className={styles.loyaltyNoticeBanner}>
-          <div className={styles.loyaltyNoticeInner}>
-            <span className={styles.loyaltyNoticeBadge}>
-              <StarSolidIcon size={13} />
-              <span>Ủ LAB REWARDS</span>
-            </span>
-            <p className={styles.loyaltyNoticeText}>
-              Chương trình <strong>tích điểm thành viên Ủ LAB Rewards</strong>: Chỉ cần <strong>đọc Số Điện Thoại tại quầy thu ngân</strong> để tích điểm hoàn từ <strong>3% – 10% theo hạng thẻ</strong> và trừ tiền trực tiếp tại quầy (Lưu ý: Đơn có trừ tiền không tích điểm mới). Đăng ký nhận ngay <strong>10.000đ</strong>!
-            </p>
+        {/* ── ZONE 1: EDITORIAL MASTHEAD BAND ── */}
+        <section className={styles.editorialMasthead}>
+          <div className={styles.mastheadInner}>
+            <div className={styles.mastheadLead}>
+              <span className={styles.mastheadEyebrow}>Ủ LAB · HỒ CHÍ MINH · TAKE-AWAY ATELIER</span>
+              <h1 className={styles.mastheadTitle}>
+                Matcha thủ công &amp; Cold Brew ủ lạnh 18 giờ.
+              </h1>
+              <p className={styles.mastheadSub}>
+                Bột trà xanh Uji Fuji MK4 đánh chasen tươi mỗi phần cùng hạt Arabica Cầu Đất chiết xuất chậm. Phục vụ tại quầy {STORE_ADDRESS}.
+              </p>
+            </div>
+
+            <div className={styles.mastheadNoteBox}>
+              <div className={styles.mastheadNoteTop}>
+                <span className={styles.mastheadNoteTag}>
+                  <StarSolidIcon size={12} />
+                  <span>Ủ LAB REWARDS</span>
+                </span>
+                <a href="#rewards-ceremony" className={styles.mastheadNoteLink}>
+                  Xem 4 hạng thẻ →
+                </a>
+              </div>
+              <p className={styles.mastheadNoteText}>
+                Đọc <strong>Số Điện Thoại</strong> tại quầy thu ngân để tích hoàn <strong>3% – 10%</strong> theo hạng thẻ và trừ tiền trực tiếp tại quầy (đơn có trừ tiền không tích điểm mới). Thành viên mới nhận ngay <strong>10.000đ</strong>.
+              </p>
+            </div>
           </div>
-        </div>
+        </section>
 
         {/* ── ZONE 2: MENU CATALOG & INTERACTIVE FILTER BAR ── */}
         <section id="menu-section" className={styles.menuSection}>
           <div className={styles.sectionHeaderRow}>
             <div>
+              <span className={styles.sectionEyebrow}>01 / THỰC ĐƠN</span>
               <h2 className={styles.sectionHeading}>Chọn thức uống yêu thích của bạn</h2>
             </div>
 
@@ -153,7 +171,7 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Category Pill Tabs */}
+          {/* Architectural Underline Category Tabs */}
           <CategoryTabs
             categories={liveCategories}
             activeSlug={activeCategory}
@@ -164,7 +182,7 @@ export default function Home() {
           {/* Menu Categories & Cards */}
           {totalMatchingItems === 0 ? (
             <div className={styles.emptyMenuBox}>
-              <FlaskIcon size={36} className={styles.emptyMenuIcon} />
+              <FlaskIcon size={34} className={styles.emptyMenuIcon} />
               <h3 className={styles.emptyMenuTitle}>Không tìm thấy món phù hợp</h3>
               <p className={styles.emptyMenuText}>
                 Thử tìm với từ khóa khác hoặc xem toàn bộ thực đơn Ủ LAB.
@@ -188,7 +206,7 @@ export default function Home() {
                   <div className={styles.categoryHeader}>
                     <div className={styles.categoryTitleGroup}>
                       <span className={styles.categoryIconBadge}>
-                        <CategorySvgIcon slug={cat.slug} size={20} />
+                        <CategorySvgIcon slug={cat.slug} size={18} />
                       </span>
                       <div>
                         <h3 className={styles.categoryTitle}>{cat.name}</h3>
@@ -214,7 +232,7 @@ export default function Home() {
           <div className={styles.menuNotesGrid}>
             <div className={styles.menuAddonCard}>
               <div className={styles.menuAddonHeader}>
-                <span className={styles.menuAddonTitle}>LỰA CHỌN THÊM</span>
+                <span className={styles.menuAddonTitle}>Lựa chọn thêm</span>
                 <span className={styles.menuAddonSub}>Đồng giá 5.000đ</span>
               </div>
               <div className={styles.menuAddonRows}>
@@ -243,13 +261,13 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── ZONE 3: HOUSE GREEN & GOLD REWARDS CEREMONY BAND ── */}
+        {/* ── ZONE 3: DEEP ESPRESSO REWARDS BAND ── */}
         <section id="rewards-ceremony" className={styles.rewardsBand}>
           <div className={styles.rewardsBandInner}>
             <div className={styles.rewardsIntro}>
               <div className={styles.rewardsGoldEyebrow}>
-                <StarSolidIcon size={14} />
-                <span>Ủ LAB REWARDS® · ĐỌC SỐ ĐIỆN THOẠI TÍCH &amp; TRỪ ĐIỂM TẠI QUẦY</span>
+                <StarSolidIcon size={13} />
+                <span>02 / THÀNH VIÊN · Ủ LAB REWARDS®</span>
               </div>
               <h2 className={styles.rewardsHeadline}>
                 Đọc số điện thoại tại quầy, tích &amp; trừ điểm tức thì
@@ -299,7 +317,7 @@ export default function Home() {
                     </div>
                     <div className={styles.tierTitleRow}>
                       <span className={styles.tierEmblem}>
-                        <TierSvgIcon code={tier.code} size={20} />
+                        <TierSvgIcon code={tier.code} size={18} />
                       </span>
                       <h3 className={styles.tierName}>{tier.name}</h3>
                     </div>
@@ -327,7 +345,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── ZONE 4: GOLD LIGHTEST CRAFT & ORDERING GUIDE ── */}
+        {/* ── ZONE 4: EDITORIAL 3-STEP ORDERING GUIDE ── */}
         <section className={styles.stepsSection}>
           <div className={styles.stepsContainer}>
             <div className={styles.stepCard}>
@@ -339,9 +357,9 @@ export default function Home() {
             </div>
             <div className={styles.stepCard}>
               <span className={styles.stepNumber}>02</span>
-              <h3 className={styles.stepTitle}>Gửi đơn qua Messenger</h3>
+              <h3 className={styles.stepTitle}>Gửi đơn tại quầy / COD</h3>
               <p className={styles.stepDesc}>
-                Đơn hàng được định dạng tự động và gửi thẳng tới quầy pha chế Ủ LAB chỉ với 1 chạm.
+                Đặt nhận trực tiếp tại quầy hoặc giao tận nơi — đơn hàng chuyển thẳng vào hệ thống pha chế Ủ LAB.
               </p>
             </div>
             <div className={styles.stepCard}>
@@ -358,7 +376,7 @@ export default function Home() {
         <section id="store-location" className={styles.locationSection}>
           <div className={styles.locationCard}>
             <div className={styles.locationInfoCol}>
-              <span className={styles.locationBadge}>📍 Điểm bán Ủ LAB</span>
+              <span className={styles.locationBadge}>03 / ĐIỂM BÁN Ủ LAB</span>
               <h2 className={styles.locationTitle}>Ghé quầy Ủ LAB thưởng thức trực tiếp</h2>
               <p className={styles.locationDesc}>
                 Mỗi phần Matcha Fuji MK4 đánh chasen thủ công và Cold Brew ủ lạnh 18 giờ luôn sẵn sàng phục vụ mang đi hoặc đặt trước lấy ngay tại quầy.
@@ -366,7 +384,7 @@ export default function Home() {
 
               <div className={styles.locationAddressBox}>
                 <div className={styles.locationPinIcon} aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" />
                   </svg>
                 </div>
@@ -383,7 +401,7 @@ export default function Home() {
                   rel="noopener noreferrer"
                   className={styles.locationDirectionBtn}
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M21.71 11.29l-9-9a.996.996 0 0 0-1.41 0l-9 9a.996.996 0 0 0 0 1.41l9 9c.39.39 1.02.39 1.41 0l9-9a.996.996 0 0 0 0-1.41zM14 14.5V12h-4v3H8v-4c0-.55.45-1 1-1h5V7.5l3.5 3.5-3.5 3.5z" />
                   </svg>
                   <span>Chỉ đường Google Maps</span>
@@ -402,7 +420,7 @@ export default function Home() {
                   rel="noopener noreferrer"
                   className={styles.locationGrabBtn}
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
                     <path d="M7 2v20" />
                     <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
@@ -426,7 +444,7 @@ export default function Home() {
         </section>
       </main>
 
-      {/* ── ZONE 5: HOUSE GREEN FOOTER BOOKEND ── */}
+      {/* ── ZONE 5: ESPRESSO EDITORIAL FOOTER BOOKEND ── */}
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.footerTop}>
@@ -436,8 +454,8 @@ export default function Home() {
                   <Image
                     src="/logo-mark.png"
                     alt="Ủ LAB Logo"
-                    width={44}
-                    height={44}
+                    width={42}
+                    height={42}
                     className={styles.footerLogoImg}
                   />
                 </div>
@@ -452,7 +470,7 @@ export default function Home() {
                 Phòng thí nghiệm hương vị chuyên biệt về Matcha Fuji MK4 đánh chasen thủ công và Cold Brew ủ lạnh 18 giờ. Đặt món nhanh, đọc số điện thoại tích &amp; trừ điểm trực tiếp tại quầy.
               </p>
               <p className={styles.footerDesc}>
-                📍 Địa chỉ: <strong>{STORE_ADDRESS}</strong>
+                Địa chỉ: <strong>{STORE_ADDRESS}</strong>
               </p>
             </div>
 
@@ -492,7 +510,7 @@ export default function Home() {
                   rel="noopener noreferrer"
                   className={styles.footerSocialBtn}
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                   </svg>
                   <span>Facebook Fanpage</span>
@@ -504,7 +522,7 @@ export default function Home() {
                   rel="noopener noreferrer"
                   className={styles.footerSocialBtn}
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
                   </svg>
                   <span>Instagram</span>
@@ -516,7 +534,7 @@ export default function Home() {
                   rel="noopener noreferrer"
                   className={styles.footerSocialBtn}
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
                   </svg>
                   <span>TikTok</span>
@@ -528,7 +546,7 @@ export default function Home() {
                   rel="noopener noreferrer"
                   className={styles.footerMessengerBtn}
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.91 1.455 5.513 3.738 7.202V22l3.376-1.853c.913.253 1.884.39 2.886.39 5.523 0 10-4.145 10-9.279C22 6.145 17.523 2 12 2zm1.066 12.477l-2.545-2.715-4.968 2.715 5.464-5.803 2.607 2.715 4.906-2.715-5.464 5.803z" />
                   </svg>
                   <span>Nhắn tin đặt hàng</span>
@@ -540,7 +558,7 @@ export default function Home() {
                   rel="noopener noreferrer"
                   className={styles.footerGrabBtn}
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
                     <path d="M7 2v20" />
                     <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
@@ -550,10 +568,15 @@ export default function Home() {
               </div>
             </div>
           </div>
+
+          <div className={styles.footerBottom}>
+            <span className={styles.footerCopy}>© 2026 Ủ LAB · Matcha &amp; Cold Brew Thủ Công</span>
+            <span className={styles.footerCraftNote}>{STORE_ADDRESS}</span>
+          </div>
         </div>
       </footer>
 
-      {/* Floating Circular CTA / Cart Bar */}
+      {/* Floating Espresso Cart Trigger / Bar */}
       <FloatingCartBar onClick={() => setCartOpen(true)} />
 
       {/* Slide-over Cart Drawer */}

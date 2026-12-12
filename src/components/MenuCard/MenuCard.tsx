@@ -4,7 +4,6 @@ import { useState, useRef } from 'react';
 import styles from './MenuCard.module.css';
 import {
   MenuItem,
-  MENU_ADDONS,
   MILK_OPTIONS,
   type MilkOption,
   formatVND,
@@ -14,7 +13,6 @@ import { useCartStore } from '@/store/cart';
 import {
   DrinkIllustration,
   CupSizeIcon,
-  StarSolidIcon,
 } from '@/components/Icons/LabIcons';
 
 interface MenuCardProps {
@@ -72,10 +70,10 @@ export default function MenuCard({ item, index }: MenuCardProps) {
     <article
       ref={cardRef}
       className={`${styles.card} ${getCategoryClass()}`}
-      style={{ animationDelay: `${index * 50}ms` }}
+      style={{ animationDelay: `${index * 40}ms` }}
       id={`menu-card-${item.id}`}
     >
-      {/* Studio Product Photography / Illustration Area */}
+      {/* Clean Uninterrupted Studio Photography / Illustration Area */}
       <div className={`${styles.imageArea} ${item.imageUrl ? styles.imageAreaPhoto : ''}`}>
         {item.imageUrl ? (
           <div className={styles.photoWrap}>
@@ -95,26 +93,24 @@ export default function MenuCard({ item, index }: MenuCardProps) {
             />
           </div>
         )}
-
-        {/* Top Badges */}
-        <div className={styles.topBadges}>
-          {item.isSignature ? (
-            <span className={styles.signatureBadge}>
-              <StarSolidIcon size={11} />
-              <span>{badgeText}</span>
-            </span>
-          ) : item.tag ? (
-            <span className={styles.craftTag}>{item.tag}</span>
-          ) : null}
-
-          <span className={styles.rewardsPill} title="Hoàn điểm tích lũy thành viên">
-            +{formatVND(estimatedCashback)} ★
-          </span>
-        </div>
       </div>
 
       {/* Card Body */}
       <div className={styles.content}>
+        {/* Editorial Inline Metadata Row (Replaces floating image pills) */}
+        <div className={styles.metaRow}>
+          {item.isSignature ? (
+            <span className={styles.signatureLabel}>{badgeText}</span>
+          ) : item.tag ? (
+            <span className={styles.craftLabel}>{item.tag}</span>
+          ) : (
+            <span className={styles.craftLabel}>{item.category}</span>
+          )}
+          <span className={styles.rewardsLabel} title="Hoàn điểm tích lũy thành viên">
+            +{formatVND(estimatedCashback)} điểm
+          </span>
+        </div>
+
         <div className={styles.headerInfo}>
           <h3 className={styles.name}>{item.name}</h3>
           {item.description && (
@@ -122,7 +118,7 @@ export default function MenuCard({ item, index }: MenuCardProps) {
           )}
         </div>
 
-        {/* Starbucks PDP Style Cup Size Selector */}
+        {/* Segmented Hairline Size Selector */}
         <div className={styles.sizeRow} role="group" aria-label={`Chọn kích cỡ cho ${item.name}`}>
           {item.sizes.map((size, i) => {
             const isSelected = selectedSize === i;
@@ -159,7 +155,7 @@ export default function MenuCard({ item, index }: MenuCardProps) {
         {/* Free Milk Switch for Designated Matcha Items */}
         {!isBottled && item.hasMilkChoice && (
           <div className={styles.customGroup}>
-            <span className={styles.customLabel}>Tùy chọn sữa (Miễn phí):</span>
+            <span className={styles.customLabel}>Tùy chọn sữa (Miễn phí)</span>
             <div className={styles.customPills}>
               {MILK_OPTIONS.map((milk) => {
                 const active = selectedMilk === milk;
@@ -182,7 +178,7 @@ export default function MenuCard({ item, index }: MenuCardProps) {
         {/* Add-ons (+ Kem Béo cho mọi món ly / + 1g Matcha Fuji chỉ cho dòng Matcha — Đồng giá 5.000đ) */}
         {!isBottled && availableAddons.length > 0 && (
           <div className={styles.customGroup}>
-            <span className={styles.customLabel}>Lựa chọn thêm (+5.000đ):</span>
+            <span className={styles.customLabel}>Lựa chọn thêm (+5.000đ)</span>
             <div className={styles.customPills}>
               {availableAddons.map((addon) => {
                 const active = selectedAddons.includes(addon.id);
@@ -202,11 +198,11 @@ export default function MenuCard({ item, index }: MenuCardProps) {
           </div>
         )}
 
-        {/* Price & Pill CTA Footer */}
+        {/* Price & Architectural Action Footer */}
         <div className={styles.footer}>
           <div className={styles.priceBlock}>
             <span className={styles.priceLabel}>
-              {addonTotal > 0 ? `Giá (+${formatVND(addonTotal)} thêm)` : 'Giá bán'}
+              {addonTotal > 0 ? `Giá (+${formatVND(addonTotal)} thêm)` : 'Đơn giá'}
             </span>
             <span className={styles.price}>{formatVND(currentPrice)}</span>
           </div>
@@ -219,14 +215,14 @@ export default function MenuCard({ item, index }: MenuCardProps) {
           >
             {isAdding ? (
               <>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
                 <span>Đã thêm</span>
               </>
             ) : (
               <>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <line x1="12" y1="5" x2="12" y2="19" />
                   <line x1="5" y1="12" x2="19" y2="12" />
                 </svg>

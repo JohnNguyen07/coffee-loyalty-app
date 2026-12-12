@@ -1,7 +1,7 @@
 .admin {
   display: flex;
   min-height: 100dvh;
-  background: var(--surface, #f8fafc);
+  background: var(--surface);
 }
 
 .mainArea {
@@ -17,7 +17,7 @@
   position: fixed;
   inset: 0;
   z-index: 149;
-  background: rgba(15, 23, 42, 0.4);
+  background: var(--surface-overlay);
   backdrop-filter: blur(2px);
   animation: fadeIn 0.15s ease-out;
 }

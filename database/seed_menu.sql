@@ -60,27 +60,17 @@ BEGIN
     (v_item_id, 'M', 35000, 1), (v_item_id, 'L', 40000, 2);
 
   INSERT INTO menu_items (category_id, name, description, sort_order)
-  VALUES (v_coldbrew_id, 'Cold Brew Strawberry', 'Hòa quyện dâu tây chua ngọt thanh mát', 4) RETURNING id INTO v_item_id;
+  VALUES (v_coldbrew_id, 'Cold Brew Bưởi Hồng', 'Hương bưởi hồng tươi mới, sảng khoái', 4) RETURNING id INTO v_item_id;
   INSERT INTO menu_item_sizes (menu_item_id, size_label, price, sort_order) VALUES
     (v_item_id, 'M', 35000, 1), (v_item_id, 'L', 40000, 2);
 
   INSERT INTO menu_items (category_id, name, description, sort_order)
-  VALUES (v_coldbrew_id, 'Cold Brew Bưởi Hồng', 'Hương bưởi hồng tươi mới, sảng khoái', 5) RETURNING id INTO v_item_id;
+  VALUES (v_coldbrew_id, 'Cold Brew Vải', 'Hương vải thiều ngọt thanh, thơm mát', 5) RETURNING id INTO v_item_id;
   INSERT INTO menu_item_sizes (menu_item_id, size_label, price, sort_order) VALUES
     (v_item_id, 'M', 35000, 1), (v_item_id, 'L', 40000, 2);
 
   INSERT INTO menu_items (category_id, name, description, sort_order)
-  VALUES (v_coldbrew_id, 'Cold Brew Vải', 'Hương vải thiều ngọt thanh, thơm mát', 6) RETURNING id INTO v_item_id;
-  INSERT INTO menu_item_sizes (menu_item_id, size_label, price, sort_order) VALUES
-    (v_item_id, 'M', 35000, 1), (v_item_id, 'L', 40000, 2);
-
-  INSERT INTO menu_items (category_id, name, description, sort_order)
-  VALUES (v_coldbrew_id, 'Cold Brew Chanh Vàng', 'Cà phê ủ lạnh dùng với syrup chanh vàng', 7) RETURNING id INTO v_item_id;
-  INSERT INTO menu_item_sizes (menu_item_id, size_label, price, sort_order) VALUES
-    (v_item_id, 'M', 30000, 1), (v_item_id, 'L', 35000, 2);
-
-  INSERT INTO menu_items (category_id, name, description, sort_order)
-  VALUES (v_coldbrew_id, 'Cold Brew Nước Dừa', 'Cà phê ủ lạnh dùng với nước dừa tươi', 8) RETURNING id INTO v_item_id;
+  VALUES (v_coldbrew_id, 'Cold Brew Chanh Vàng', 'Cà phê ủ lạnh dùng với syrup chanh vàng', 6) RETURNING id INTO v_item_id;
   INSERT INTO menu_item_sizes (menu_item_id, size_label, price, sort_order) VALUES
     (v_item_id, 'M', 30000, 1), (v_item_id, 'L', 35000, 2);
 
@@ -103,13 +93,8 @@ BEGIN
   INSERT INTO menu_item_sizes (menu_item_id, size_label, price, sort_order) VALUES
     (v_item_id, 'M', 45000, 1);
 
-  INSERT INTO menu_items (category_id, name, description, sort_order)
-  VALUES (v_matcha_id, 'Matcha Coco', '5g matcha kết hợp với nước dừa', 4) RETURNING id INTO v_item_id;
-  INSERT INTO menu_item_sizes (menu_item_id, size_label, price, sort_order) VALUES
-    (v_item_id, 'M', 40000, 1);
-
   INSERT INTO menu_items (category_id, name, description, is_signature, sort_order)
-  VALUES (v_matcha_id, 'Matcha Cold Whisk', '7g matcha đánh lạnh · Sữa thanh trùng / Sữa Oat', TRUE, 5) RETURNING id INTO v_item_id;
+  VALUES (v_matcha_id, 'Matcha Cold Whisk', '7g matcha đánh lạnh · Sữa thanh trùng / Sữa Oat', TRUE, 4) RETURNING id INTO v_item_id;
   INSERT INTO menu_item_sizes (menu_item_id, size_label, price, sort_order) VALUES
     (v_item_id, 'M', 45000, 1);
 
@@ -126,6 +111,26 @@ BEGIN
   VALUES (v_chai_id, 'Pure Black Cold Brew', 'Zero Sugar · Cà phê ủ lạnh nguyên bản đóng chai', 2) RETURNING id INTO v_item_id;
   INSERT INTO menu_item_sizes (menu_item_id, size_label, price, sort_order) VALUES
     (v_item_id, 'Chai', 70000, 1);
+
+  INSERT INTO menu_items (category_id, name, description, sort_order)
+  VALUES (v_chai_id, 'Cold Brew Dâu Tằm', 'Bottled Craft · Cà phê ủ lạnh dâu tằm đóng chai', 3) RETURNING id INTO v_item_id;
+  INSERT INTO menu_item_sizes (menu_item_id, size_label, price, sort_order) VALUES
+    (v_item_id, 'Chai', 80000, 1);
+
+  INSERT INTO menu_items (category_id, name, description, sort_order)
+  VALUES (v_chai_id, 'Cold Brew Vanilla', 'Bottled Craft · Cà phê ủ lạnh hương vani béo dịu đóng chai', 4) RETURNING id INTO v_item_id;
+  INSERT INTO menu_item_sizes (menu_item_id, size_label, price, sort_order) VALUES
+    (v_item_id, 'Chai', 85000, 1);
+
+  INSERT INTO menu_items (category_id, name, description, sort_order)
+  VALUES (v_chai_id, 'Cold Brew Salted Caramel', 'Bottled Craft · Cà phê ủ lạnh caramel muối đóng chai', 5) RETURNING id INTO v_item_id;
+  INSERT INTO menu_item_sizes (menu_item_id, size_label, price, sort_order) VALUES
+    (v_item_id, 'Chai', 80000, 1);
+
+  INSERT INTO menu_items (category_id, name, description, sort_order)
+  VALUES (v_chai_id, 'Cold Brew Pistachio', 'Bottled Craft · Cà phê ủ lạnh hạt dẻ cười pistachio đóng chai', 6) RETURNING id INTO v_item_id;
+  INSERT INTO menu_item_sizes (menu_item_id, size_label, price, sort_order) VALUES
+    (v_item_id, 'Chai', 85000, 1);
 
   RAISE NOTICE 'Menu seed completed successfully!';
 END $$;
