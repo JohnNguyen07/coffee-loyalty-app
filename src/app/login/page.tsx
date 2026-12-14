@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import styles from './page.module.css';
 import { useAuth } from '@/hooks/useAuth';
+import { useI18n } from '@/lib/i18n/translations';
 import Header from '@/components/Header/Header';
 import { StarSolidIcon } from '@/components/Icons/LabIcons';
 
@@ -14,6 +15,7 @@ function LoginContent() {
   const redirect = searchParams.get('redirect') || '/';
 
   const { login } = useAuth();
+  const { t } = useI18n();
 
   const [account, setAccount] = useState('');
   const [password, setPassword] = useState('');
@@ -24,12 +26,12 @@ function LoginContent() {
     e.preventDefault();
 
     if (!account.trim()) {
-      setErrorMsg('Vui lòng nhập số điện thoại hoặc email');
+      setErrorMsg(t.login.errMissingAccount);
       return;
     }
 
     if (!password) {
-      setErrorMsg('Vui lòng nhập mật khẩu');
+      setErrorMsg(t.login.errMissingPassword);
       return;
     }
 
@@ -43,7 +45,7 @@ function LoginContent() {
       const targetUrl = (isStaffOrAdmin && redirect === '/') ? '/admin' : redirect;
       window.location.href = targetUrl;
     } else {
-      setErrorMsg(res.error || 'Số điện thoại hoặc mật khẩu không chính xác');
+      setErrorMsg(res.error || t.login.errInvalidCredentials);
       setLoading(false);
     }
   };
@@ -67,12 +69,10 @@ function LoginContent() {
             </div>
             <div className={styles.eyebrow}>
               <StarSolidIcon size={12} />
-              <span>Ủ LAB REWARDS®</span>
+              <span>{t.login.eyebrow}</span>
             </div>
-            <h1 className={styles.logoText}>Đăng nhập thành viên</h1>
-            <p className={styles.description}>
-              Đọc SĐT tại quầy để tích điểm 3%–10% theo hạng thẻ và trừ tiền trực tiếp
-            </p>
+            <h1 className={styles.logoText}>{t.login.title}</h1>
+            <p className={styles.description}>{t.login.description}</p>
           </div>
 
           <div className={styles.cardBody}>
@@ -81,12 +81,12 @@ function LoginContent() {
             <form onSubmit={handleSubmit} className={styles.form}>
               <div className={styles.field}>
                 <label htmlFor="login-account" className={styles.label}>
-                  Số điện thoại hoặc Email
+                  {t.login.accountLabel}
                 </label>
                 <input
                   id="login-account"
                   type="text"
-                  placeholder="VD: 0901234567 hoặc email..."
+                  placeholder={t.login.accountPlaceholder}
                   value={account}
                   onChange={(e) => {
                     setAccount(e.target.value);
@@ -100,12 +100,12 @@ function LoginContent() {
 
               <div className={styles.field}>
                 <label htmlFor="login-password" className={styles.label}>
-                  Mật khẩu
+                  {t.login.passwordLabel}
                 </label>
                 <input
                   id="login-password"
                   type="password"
-                  placeholder="Nhập mật khẩu của bạn..."
+                  placeholder={t.login.passwordPlaceholder}
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
@@ -117,13 +117,13 @@ function LoginContent() {
               </div>
 
               <button type="submit" className={styles.submitBtn} disabled={loading}>
-                {loading ? <span className={styles.spinner} /> : 'Đăng nhập'}
+                {loading ? <span className={styles.spinner} /> : t.login.submitBtn}
               </button>
             </form>
 
             <div className={styles.joinBanner}>
               <p className={styles.footer}>
-                Chưa có tài khoản thành viên?
+                {t.login.noAccount}
                 <button
                   type="button"
                   className={styles.registerLink}
@@ -133,7 +133,7 @@ function LoginContent() {
                     )
                   }
                 >
-                  Đăng ký ngay (+10.000đ)
+                  {t.login.registerNow}
                 </button>
               </p>
             </div>
@@ -143,7 +143,7 @@ function LoginContent() {
               className={styles.backBtn}
               onClick={() => router.push('/')}
             >
-              ← Quay lại thực đơn Ủ LAB
+              {t.login.backBtn}
             </button>
           </div>
         </div>
@@ -152,19 +152,22 @@ function LoginContent() {
   );
 }
 
+function LoginLoadingFallback() {
+  const { t } = useI18n();
+  return (
+    <div className={styles.pageWrapper}>
+      <div className={styles.page}>
+        <div className={styles.card}>
+          <div style={{ textAlign: 'center', padding: '2rem' }}>{t.login.loading}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function LoginPage() {
   return (
-    <Suspense
-      fallback={
-        <div className={styles.pageWrapper}>
-          <div className={styles.page}>
-            <div className={styles.card}>
-              <div style={{ textAlign: 'center', padding: '2rem' }}>Đang tải...</div>
-            </div>
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<LoginLoadingFallback />}>
       <LoginContent />
     </Suspense>
   );

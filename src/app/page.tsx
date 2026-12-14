@@ -7,6 +7,12 @@ import Link from 'next/link';
 import styles from './page.module.css';
 import { menuData, formatVND, type MenuCategory } from '@/data/menu';
 import { TIERS_CONFIG, useAuth } from '@/hooks/useAuth';
+import {
+  useI18n,
+  localizeCategory,
+  localizeMenuItem,
+  localizeTierBonus,
+} from '@/lib/i18n/translations';
 import Header from '@/components/Header/Header';
 import CategoryTabs from '@/components/CategoryTabs/CategoryTabs';
 import MenuCard from '@/components/MenuCard/MenuCard';
@@ -41,6 +47,7 @@ export default function Home() {
   const [liveCategories, setLiveCategories] = useState<MenuCategory[]>(menuData);
 
   const { profile } = useAuth();
+  const { locale, t } = useI18n();
 
   // Fetch live menu & prices from database so storefront always stays synced with Admin/POS
   useEffect(() => {
@@ -78,19 +85,26 @@ export default function Home() {
     const q = searchQuery.trim().toLowerCase();
     return liveCategories
       .filter((cat) => activeCategory === 'all' || cat.slug === activeCategory)
-      .map((cat) => ({
-        ...cat,
-        items: cat.items.filter((item) => {
-          if (item.isAvailable === false) return false;
-          const matchesSearch =
-            !q ||
-            item.name.toLowerCase().includes(q) ||
-            (item.description && item.description.toLowerCase().includes(q)) ||
-            cat.name.toLowerCase().includes(q);
-          const matchesSig = !onlySignature || Boolean(item.isSignature);
-          return matchesSearch && matchesSig;
-        }),
-      }))
+      .map((cat) => {
+        const localizedCat = localizeCategory(cat, 'en');
+        return {
+          ...cat,
+          items: cat.items.filter((item) => {
+            if (item.isAvailable === false) return false;
+            const localizedItem = localizeMenuItem(item, 'en');
+            const matchesSearch =
+              !q ||
+              item.name.toLowerCase().includes(q) ||
+              (item.description && item.description.toLowerCase().includes(q)) ||
+              cat.name.toLowerCase().includes(q) ||
+              localizedItem.name.toLowerCase().includes(q) ||
+              (localizedItem.description && localizedItem.description.toLowerCase().includes(q)) ||
+              localizedCat.name.toLowerCase().includes(q);
+            const matchesSig = !onlySignature || Boolean(item.isSignature);
+            return matchesSearch && matchesSig;
+          }),
+        };
+      })
       .filter((cat) => cat.items.length > 0);
   }, [liveCategories, activeCategory, searchQuery, onlySignature]);
 
@@ -111,24 +125,28 @@ export default function Home() {
         <section className={styles.editorialMasthead}>
           <div className={styles.mastheadInner}>
             <div className={styles.mastheadLead}>
-              <span className={styles.mastheadEyebrow}>Ủ LAB · HỒ CHÍ MINH · TAKE-AWAY ATELIER</span>
-              <h1 className={styles.mastheadTitle}>
-                Matcha thủ công &amp; Cold Brew ủ lạnh 18 giờ.
-              </h1>
+              <span className={styles.mastheadEyebrow}>{t.home.mastheadEyebrow}</span>
+              <h1 className={styles.mastheadTitle}>{t.home.mastheadTitle}</h1>
             </div>
 
             <div className={styles.mastheadNoteBox}>
               <div className={styles.mastheadNoteTop}>
                 <span className={styles.mastheadNoteTag}>
                   <StarSolidIcon size={12} />
-                  <span>Ủ LAB REWARDS</span>
+                  <span>{t.home.rewardsNoteTag}</span>
                 </span>
                 <a href="#rewards-ceremony" className={styles.mastheadNoteLink}>
-                  Xem 4 hạng thẻ →
+                  {t.home.rewardsNoteLink}
                 </a>
               </div>
               <p className={styles.mastheadNoteText}>
-                Đọc <strong>Số Điện Thoại</strong> tại quầy thu ngân để tích hoàn <strong>3% – 10%</strong> theo hạng thẻ và trừ tiền trực tiếp tại quầy (đơn có trừ tiền không tích điểm mới). Thành viên mới nhận ngay <strong>10.000đ</strong>.
+                {t.home.rewardsNotePart1}
+                <strong>{t.home.rewardsNoteStrong1}</strong>
+                {t.home.rewardsNotePart2}
+                <strong>{t.home.rewardsNoteStrong2}</strong>
+                {t.home.rewardsNotePart3}
+                <strong>{t.home.rewardsNoteStrong3}</strong>
+                {t.home.rewardsNoteEnd}
               </p>
             </div>
           </div>
@@ -138,8 +156,8 @@ export default function Home() {
         <section id="menu-section" className={styles.menuSection}>
           <div className={styles.sectionHeaderRow}>
             <div>
-              <span className={styles.sectionEyebrow}>01 / THỰC ĐƠN</span>
-              <h2 className={styles.sectionHeading}>Chọn thức uống yêu thích của bạn</h2>
+              <span className={styles.sectionEyebrow}>{t.home.menuEyebrow}</span>
+              <h2 className={styles.sectionHeading}>{t.home.menuHeading}</h2>
             </div>
 
             {/* Search & Signature Filter Controls */}
@@ -148,11 +166,11 @@ export default function Home() {
                 <SearchIcon size={16} className={styles.searchIcon} />
                 <input
                   type="search"
-                  placeholder="Tìm Matcha, Cold Brew, Cam sả..."
+                  placeholder={t.home.searchPlaceholder}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className={styles.searchInput}
-                  aria-label="Tìm kiếm thức uống"
+                  aria-label={t.home.searchAria}
                 />
               </div>
 
@@ -163,7 +181,7 @@ export default function Home() {
                 aria-pressed={onlySignature}
               >
                 <StarSolidIcon size={13} />
-                <span>Signature</span>
+                <span>{t.home.signatureFilter}</span>
               </button>
             </div>
           </div>
@@ -180,10 +198,8 @@ export default function Home() {
           {totalMatchingItems === 0 ? (
             <div className={styles.emptyMenuBox}>
               <FlaskIcon size={34} className={styles.emptyMenuIcon} />
-              <h3 className={styles.emptyMenuTitle}>Không tìm thấy món phù hợp</h3>
-              <p className={styles.emptyMenuText}>
-                Thử tìm với từ khóa khác hoặc xem toàn bộ thực đơn Ủ LAB.
-              </p>
+              <h3 className={styles.emptyMenuTitle}>{t.home.emptyTitle}</h3>
+              <p className={styles.emptyMenuText}>{t.home.emptyText}</p>
               <button
                 type="button"
                 className={styles.btnPrimaryOutlined}
@@ -193,35 +209,40 @@ export default function Home() {
                   setActiveCategory('all');
                 }}
               >
-                Xem tất cả thực đơn
+                {t.home.emptyBtn}
               </button>
             </div>
           ) : (
             <div className={styles.categoriesStack}>
-              {displayedCategories.map((cat) => (
-                <div key={cat.slug} className={styles.categoryBlock}>
-                  <div className={styles.categoryHeader}>
-                    <div className={styles.categoryTitleGroup}>
-                      <span className={styles.categoryIconBadge}>
-                        <CategorySvgIcon slug={cat.slug} size={18} />
-                      </span>
-                      <div>
-                        <h3 className={styles.categoryTitle}>{cat.name}</h3>
-                        {cat.subtitle && (
-                          <p className={styles.categorySubtitle}>{cat.subtitle}</p>
-                        )}
+              {displayedCategories.map((cat) => {
+                const localizedCat = localizeCategory(cat, locale);
+                return (
+                  <div key={cat.slug} className={styles.categoryBlock}>
+                    <div className={styles.categoryHeader}>
+                      <div className={styles.categoryTitleGroup}>
+                        <span className={styles.categoryIconBadge}>
+                          <CategorySvgIcon slug={cat.slug} size={18} />
+                        </span>
+                        <div>
+                          <h3 className={styles.categoryTitle}>{localizedCat.name}</h3>
+                          {localizedCat.subtitle && (
+                            <p className={styles.categorySubtitle}>{localizedCat.subtitle}</p>
+                          )}
+                        </div>
                       </div>
+                      <span className={styles.categoryCount}>
+                        {t.home.itemCount(cat.items.length)}
+                      </span>
                     </div>
-                    <span className={styles.categoryCount}>{cat.items.length} món</span>
-                  </div>
 
-                  <div className={styles.menuGrid}>
-                    {cat.items.map((item, index) => (
-                      <MenuCard key={item.id} item={item} index={index} />
-                    ))}
+                    <div className={styles.menuGrid}>
+                      {cat.items.map((item, index) => (
+                        <MenuCard key={item.id} item={item} index={index} />
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -229,16 +250,16 @@ export default function Home() {
           <div className={styles.menuNotesGrid}>
             <div className={styles.menuAddonCard}>
               <div className={styles.menuAddonHeader}>
-                <span className={styles.menuAddonTitle}>Lựa chọn thêm</span>
-                <span className={styles.menuAddonSub}>Đồng giá 5.000đ</span>
+                <span className={styles.menuAddonTitle}>{t.home.addonsTitle}</span>
+                <span className={styles.menuAddonSub}>{t.home.addonsSub}</span>
               </div>
               <div className={styles.menuAddonRows}>
                 <div className={styles.menuAddonRow}>
-                  <span>+ Kem Béo</span>
+                  <span>{t.home.addonCreamFoam}</span>
                   <strong>+5.000đ</strong>
                 </div>
                 <div className={styles.menuAddonRow}>
-                  <span>+ 1g Matcha Fuji (Dòng Matcha)</span>
+                  <span>{t.home.addonMatcha1g}</span>
                   <strong>+5.000đ</strong>
                 </div>
               </div>
@@ -246,13 +267,13 @@ export default function Home() {
 
             <div className={styles.menuCraftNoteCard}>
               <p>
-                <strong>Cold Brew 18h:</strong> Chiết xuất lạnh chậm 18 giờ từ hạt Arabica Cầu Đất, giữ trọn hương vị tự nhiên và hậu vị ngọt dịu thanh sâu.
+                <strong>{t.home.craftColdBrewTitle}</strong> {t.home.craftColdBrewDesc}
               </p>
               <p>
-                <strong>Matcha Fuji MK4:</strong> Bột trà xanh nguyên chất nhập khẩu, cho hương thơm béo ngậy, mịn màng đậm đà vị umami.
+                <strong>{t.home.craftMatchaTitle}</strong> {t.home.craftMatchaDesc}
               </p>
               <p>
-                <strong>Tùy chọn Sữa:</strong> Miễn phí chuyển đổi giữa Sữa thanh trùng và Sữa yến mạch (Oat) cho các món Matcha chỉ định.
+                <strong>{t.home.craftMilkTitle}</strong> {t.home.craftMilkDesc}
               </p>
             </div>
           </div>
@@ -264,13 +285,17 @@ export default function Home() {
             <div className={styles.rewardsIntro}>
               <div className={styles.rewardsGoldEyebrow}>
                 <StarSolidIcon size={13} />
-                <span>02 / THÀNH VIÊN · Ủ LAB REWARDS®</span>
+                <span>{t.home.rewardsEyebrow}</span>
               </div>
-              <h2 className={styles.rewardsHeadline}>
-                Đọc số điện thoại tại quầy, tích &amp; trừ điểm tức thì
-              </h2>
+              <h2 className={styles.rewardsHeadline}>{t.home.rewardsHeadline}</h2>
               <p className={styles.rewardsBody}>
-                Khi đến mua Matcha và Cold Brew tại Ủ LAB, bạn chỉ cần <strong>đọc Số Điện Thoại cho thu ngân tại quầy</strong> (hoặc nhập SĐT khi đặt hàng). Thu ngân/POS sẽ nhập SĐT để cộng điểm tự động từ <strong>3% đến 10% theo hạng thẻ</strong> và hỗ trợ <strong>trừ tiền tích lũy trực tiếp tại quầy</strong> (Lưu ý: Đơn nào có trừ tiền thì đơn đó không tích điểm mới).
+                {t.home.rewardsBodyPart1}
+                <strong>{t.home.rewardsBodyStrong1}</strong>
+                {t.home.rewardsBodyPart2}
+                <strong>{t.home.rewardsBodyStrong2}</strong>
+                {t.home.rewardsBodyPart3}
+                <strong>{t.home.rewardsBodyStrong3}</strong>
+                {t.home.rewardsBodyEnd}
               </p>
 
               <div className={styles.rewardsCtaGroup}>
@@ -280,15 +305,15 @@ export default function Home() {
                     className={styles.btnInvertedWhite}
                     onClick={() => setProfileOpen(true)}
                   >
-                    Ví của bạn: {formatVND(profile.point_balance || 0)} · Xem chi tiết
+                    {t.home.walletBtn(formatVND(profile.point_balance || 0))}
                   </button>
                 ) : (
                   <>
                     <Link href="/register" className={styles.btnInvertedWhite}>
-                      Đăng ký nhận ngay 10.000đ
+                      {t.home.registerBtn}
                     </Link>
                     <Link href="/login" className={styles.btnOutlinedOnDark}>
-                      <span>Đăng nhập thành viên</span>
+                      <span>{t.home.loginBtn}</span>
                     </Link>
                   </>
                 )}
@@ -307,9 +332,12 @@ export default function Home() {
                   >
                     <div className={styles.tierTopStripe} data-tier={tier.code} />
                     <div className={styles.tierHeaderRow}>
-                      <span className={styles.tierLevelTag}>HẠNG 0{idx + 1}</span>
+                      <span className={styles.tierLevelTag}>
+                        {t.home.tierLevelPrefix}
+                        {idx + 1}
+                      </span>
                       {isCurrentUserTier && (
-                        <span className={styles.currentTierPill}>Hạng của bạn</span>
+                        <span className={styles.currentTierPill}>{t.home.yourTierPill}</span>
                       )}
                     </div>
                     <div className={styles.tierTitleRow}>
@@ -319,20 +347,21 @@ export default function Home() {
                       <h3 className={styles.tierName}>{tier.name}</h3>
                     </div>
                     <div className={styles.tierCashbackBig}>
-                      Hoàn {tier.cashbackRate}%
-                      <span> / mỗi đơn</span>
+                      {t.home.cashbackWord} {tier.cashbackRate}%
+                      <span>{t.home.perOrder}</span>
                     </div>
                     <ul className={styles.tierBenefits}>
                       <li>
-                        Chi tiêu tích lũy:{' '}
+                        {t.home.cumulativeSpending}{' '}
                         <strong>
                           {tier.minSpending > 0
-                            ? `Từ ${formatVND(tier.minSpending)}`
-                            : 'Đăng ký miễn phí'}
+                            ? t.home.fromAmount(formatVND(tier.minSpending))
+                            : t.home.freeSignUp}
                         </strong>
                       </li>
                       <li>
-                        Đặc quyền: <strong>{tier.bonus}</strong>
+                        {t.home.tierPerk}{' '}
+                        <strong>{localizeTierBonus(tier.code, tier.bonus, locale)}</strong>
                       </li>
                     </ul>
                   </div>
@@ -347,24 +376,18 @@ export default function Home() {
           <div className={styles.stepsContainer}>
             <div className={styles.stepCard}>
               <span className={styles.stepNumber}>01</span>
-              <h3 className={styles.stepTitle}>Chọn món &amp; Cỡ ly</h3>
-              <p className={styles.stepDesc}>
-                Tùy chọn Size M, Size L hoặc Chai thủy tinh cùng ghi chú độ ngọt, lượng đá theo gu riêng.
-              </p>
+              <h3 className={styles.stepTitle}>{t.home.step1Title}</h3>
+              <p className={styles.stepDesc}>{t.home.step1Desc}</p>
             </div>
             <div className={styles.stepCard}>
               <span className={styles.stepNumber}>02</span>
-              <h3 className={styles.stepTitle}>Gửi đơn tại quầy / COD</h3>
-              <p className={styles.stepDesc}>
-                Đặt nhận trực tiếp tại quầy hoặc giao tận nơi — đơn hàng chuyển thẳng vào hệ thống pha chế Ủ LAB.
-              </p>
+              <h3 className={styles.stepTitle}>{t.home.step2Title}</h3>
+              <p className={styles.stepDesc}>{t.home.step2Desc}</p>
             </div>
             <div className={styles.stepCard}>
               <span className={styles.stepNumber}>03</span>
-              <h3 className={styles.stepTitle}>Đọc SĐT tích &amp; trừ điểm tại quầy</h3>
-              <p className={styles.stepDesc}>
-                Đọc số điện thoại tại quầy thu ngân để cộng tự động 3%–10% theo hạng thẻ hoặc trừ tiền ví trực tiếp (Đơn trừ tiền không tích điểm mới).
-              </p>
+              <h3 className={styles.stepTitle}>{t.home.step3Title}</h3>
+              <p className={styles.stepDesc}>{t.home.step3Desc}</p>
             </div>
           </div>
         </section>
@@ -373,11 +396,9 @@ export default function Home() {
         <section id="store-location" className={styles.locationSection}>
           <div className={styles.locationCard}>
             <div className={styles.locationInfoCol}>
-              <span className={styles.locationBadge}>03 / ĐIỂM BÁN Ủ LAB</span>
-              <h2 className={styles.locationTitle}>Ghé quầy Ủ LAB thưởng thức trực tiếp</h2>
-              <p className={styles.locationDesc}>
-                Mỗi phần Matcha Fuji MK4 đánh chasen thủ công và Cold Brew ủ lạnh 18 giờ luôn sẵn sàng phục vụ mang đi hoặc đặt trước lấy ngay tại quầy.
-              </p>
+              <span className={styles.locationBadge}>{t.home.locationBadge}</span>
+              <h2 className={styles.locationTitle}>{t.home.locationTitle}</h2>
+              <p className={styles.locationDesc}>{t.home.locationDesc}</p>
 
               <div className={styles.locationAddressBox}>
                 <div className={styles.locationPinIcon} aria-hidden="true">
@@ -386,7 +407,7 @@ export default function Home() {
                   </svg>
                 </div>
                 <div>
-                  <div className={styles.locationAddressLabel}>Địa chỉ cửa hàng</div>
+                  <div className={styles.locationAddressLabel}>{t.home.storeAddressLabel}</div>
                   <div className={styles.locationAddressText}>{STORE_ADDRESS}</div>
                 </div>
               </div>
@@ -401,7 +422,7 @@ export default function Home() {
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M21.71 11.29l-9-9a.996.996 0 0 0-1.41 0l-9 9a.996.996 0 0 0 0 1.41l9 9c.39.39 1.02.39 1.41 0l9-9a.996.996 0 0 0 0-1.41zM14 14.5V12h-4v3H8v-4c0-.55.45-1 1-1h5V7.5l3.5 3.5-3.5 3.5z" />
                   </svg>
-                  <span>Chỉ đường Google Maps</span>
+                  <span>{t.home.directionsBtn}</span>
                 </a>
                 <a
                   href={STORE_GOOGLE_MAPS_URL}
@@ -409,7 +430,7 @@ export default function Home() {
                   rel="noopener noreferrer"
                   className={styles.btnPrimaryOutlined}
                 >
-                  Xem trên bản đồ lớn
+                  {t.home.largeMapBtn}
                 </a>
                 <a
                   href={STORE_GRABFOOD_URL}
@@ -422,7 +443,7 @@ export default function Home() {
                     <path d="M7 2v20" />
                     <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
                   </svg>
-                  <span>Đặt trên GrabFood</span>
+                  <span>{t.home.grabBtn}</span>
                 </a>
               </div>
             </div>
@@ -430,7 +451,7 @@ export default function Home() {
             <div className={styles.locationMapWrap}>
               <iframe
                 src={STORE_EMBED_MAP_URL}
-                title={`Bản đồ Ủ LAB - ${STORE_ADDRESS}`}
+                title={t.home.mapIframeTitle(STORE_ADDRESS)}
                 className={styles.locationMapIframe}
                 loading="lazy"
                 allowFullScreen
@@ -458,45 +479,39 @@ export default function Home() {
                 </div>
                 <div>
                   <div className={styles.footerTitle}>Ủ LAB</div>
-                  <div className={styles.footerSubtitle}>
-                    Matcha &amp; Cold Brew Thủ Công
-                  </div>
+                  <div className={styles.footerSubtitle}>{t.home.footerSubtitle}</div>
                 </div>
               </div>
+              <p className={styles.footerDesc}>{t.home.footerDesc}</p>
               <p className={styles.footerDesc}>
-                Phòng thí nghiệm hương vị chuyên biệt về Matcha Fuji MK4 đánh chasen thủ công và Cold Brew ủ lạnh 18 giờ. Đặt món nhanh, đọc số điện thoại tích &amp; trừ điểm trực tiếp tại quầy.
-              </p>
-              <p className={styles.footerDesc}>
-                Địa chỉ: <strong>{STORE_ADDRESS}</strong>
+                {t.home.footerAddressLabel} <strong>{STORE_ADDRESS}</strong>
               </p>
             </div>
 
             <div className={styles.footerNavCol}>
-              <h4 className={styles.footerColHeading}>Trải nghiệm Ủ LAB</h4>
+              <h4 className={styles.footerColHeading}>{t.home.footerNavHeading}</h4>
               <ul className={styles.footerLinkList}>
                 <li>
-                  <a href="#menu-section">Thực đơn Matcha &amp; Cold Brew</a>
+                  <a href="#menu-section">{t.home.footerNavMenu}</a>
                 </li>
                 <li>
-                  <a href="#rewards-ceremony">Chương trình Ủ LAB Rewards</a>
+                  <a href="#rewards-ceremony">{t.home.footerNavRewards}</a>
                 </li>
                 <li>
-                  <a href="#store-location">Bản đồ: {STORE_ADDRESS}</a>
+                  <a href="#store-location">{t.home.footerNavMap(STORE_ADDRESS)}</a>
                 </li>
                 <li>
-                  <Link href="/register">Đăng ký nhận 10.000đ</Link>
+                  <Link href="/register">{t.home.footerNavRegister}</Link>
                 </li>
                 <li>
-                  <Link href="/login">Đăng nhập thành viên</Link>
+                  <Link href="/login">{t.home.footerNavLogin}</Link>
                 </li>
               </ul>
             </div>
 
             <div className={styles.footerConnectCol}>
-              <h4 className={styles.footerColHeading}>Kết nối &amp; Đặt món trực tiếp</h4>
-              <p className={styles.footerConnectText}>
-                Đặt món giao nhanh hoặc nhắn tin trực tiếp với barista Ủ LAB qua Facebook Fanpage.
-              </p>
+              <h4 className={styles.footerColHeading}>{t.home.footerConnectHeading}</h4>
+              <p className={styles.footerConnectText}>{t.home.footerConnectText}</p>
               <div className={styles.footerSocialRow}>
                 <a
                   href={
@@ -546,7 +561,7 @@ export default function Home() {
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.91 1.455 5.513 3.738 7.202V22l3.376-1.853c.913.253 1.884.39 2.886.39 5.523 0 10-4.145 10-9.279C22 6.145 17.523 2 12 2zm1.066 12.477l-2.545-2.715-4.968 2.715 5.464-5.803 2.607 2.715 4.906-2.715-5.464 5.803z" />
                   </svg>
-                  <span>Nhắn tin đặt hàng</span>
+                  <span>{t.home.footerMessenger}</span>
                 </a>
 
                 <a
@@ -560,14 +575,14 @@ export default function Home() {
                     <path d="M7 2v20" />
                     <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
                   </svg>
-                  <span>Đặt GrabFood</span>
+                  <span>{t.home.footerGrab}</span>
                 </a>
               </div>
             </div>
           </div>
 
           <div className={styles.footerBottom}>
-            <span className={styles.footerCopy}>© 2026 Ủ LAB · Matcha &amp; Cold Brew Thủ Công</span>
+            <span className={styles.footerCopy}>{t.home.footerCopy}</span>
             <span className={styles.footerCraftNote}>{STORE_ADDRESS}</span>
           </div>
         </div>

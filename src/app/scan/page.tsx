@@ -6,6 +6,7 @@ import styles from './page.module.css';
 import { formatVND } from '@/data/menu';
 import { useAuth } from '@/hooks/useAuth';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
+import { useI18n } from '@/lib/i18n/translations';
 import Header from '@/components/Header/Header';
 import {
   QrScanIcon,
@@ -49,6 +50,7 @@ function ScanContent() {
   const initialPhone = searchParams.get('phone')?.trim() || '';
 
   const { profile, earnPoints, refreshProfile } = useAuth();
+  const { t } = useI18n();
 
   const [code, setCode] = useState(initialCode);
   const [manualInputCode, setManualInputCode] = useState('');
@@ -75,7 +77,7 @@ function ScanContent() {
     const cleanCode = qrCodeToProcess.trim();
     if (!cleanCode) {
       setStatus('error');
-      setMessage('Đường dẫn không chứa mã tích điểm hợp lệ.');
+      setMessage(t.scan.errInvalidCodeLink);
       return;
     }
 
@@ -152,7 +154,7 @@ function ScanContent() {
     const codeToUse = qrCodeOverride || code;
 
     if (!phoneToCheck || phoneToCheck.length < 9) {
-      setMessage('Vui lòng nhập số điện thoại hợp lệ (ít nhất 9 chữ số)');
+      setMessage(t.scan.errInvalidPhone);
       return;
     }
 
@@ -184,7 +186,7 @@ function ScanContent() {
         full_name:
           phoneToCheck === '0901234567'
             ? 'Nguyễn Văn A'
-            : `Thành viên (${phoneToCheck.slice(-4)})`,
+            : `${t.scan.demoMemberPrefix} (${phoneToCheck.slice(-4)})`,
         phone: phoneToCheck,
         point_balance: profile?.point_balance || 150000,
         total_spending: profile?.total_spending || 720000,
@@ -257,11 +259,13 @@ function ScanContent() {
           <div className={styles.cardBanner}>
             <div className={styles.bannerEyebrow}>
               <StarSolidIcon size={12} />
-              <span>Ủ LAB REWARDS® · TÍCH ĐIỂM TỪ TEM LY</span>
+              <span>{t.scan.bannerEyebrow}</span>
             </div>
-            <h1 className={styles.bannerTitle}>Nhận Hoàn Điểm Thành Viên</h1>
+            <h1 className={styles.bannerTitle}>{t.scan.bannerTitle}</h1>
             <p className={styles.bannerSubtitle}>
-              Hoàn điểm từ <strong>3% – 10%</strong> giá trị mỗi ly nước vào ví thưởng
+              {t.scan.bannerSubtitleBefore}
+              <strong>{t.scan.bannerSubtitleStrong}</strong>
+              {t.scan.bannerSubtitleAfter}
             </p>
 
             {profile && (
@@ -272,12 +276,13 @@ function ScanContent() {
                   </div>
                   <div className={styles.userHeaderInfo}>
                     <span className={styles.userHeaderName}>
-                      {profile.full_name || 'Thành viên'}
+                      {profile.full_name || t.scan.memberFallback}
                     </span>
                     <span className={styles.userHeaderTier}>
                       <TierSvgIcon code={profile.tier?.code} size={12} />
                       <span>
-                        {profile.tier?.name || 'Member'} · Hoàn {profile.tier?.cashback_rate || 3}%
+                        {profile.tier?.name || 'Member'} ·{' '}
+                        {t.scan.cashbackRate(profile.tier?.cashback_rate || 3)}
                       </span>
                     </span>
                   </div>
@@ -297,19 +302,19 @@ function ScanContent() {
                   <div className={styles.qrDetectedTop}>
                     <span className={styles.qrDetectedBadge}>
                       <CheckCircleIcon size={14} />
-                      <span>Đã nhận diện mã tem hợp lệ</span>
+                      <span>{t.scan.qrValidBadge}</span>
                     </span>
                     <span className={styles.qrCodeMono}>{code}</span>
                   </div>
                   <div className={styles.qrDetectedPreview}>
                     <div>
-                      <span className={styles.previewLabel}>Giá trị ly nước</span>
+                      <span className={styles.previewLabel}>{t.scan.drinkValueLabel}</span>
                       <strong className={styles.previewValue}>
                         {formatVND(detectedDrinkPrice)}
                       </strong>
                     </div>
                     <div className={styles.previewRight}>
-                      <span className={styles.previewLabel}>Hoàn điểm tích lũy</span>
+                      <span className={styles.previewLabel}>{t.scan.cashbackPreviewLabel}</span>
                       <strong className={styles.previewCashback}>
                         +{formatVND(estimatedCashback)} ★
                       </strong>
@@ -317,17 +322,15 @@ function ScanContent() {
                   </div>
                 </div>
 
-                <h2 className={styles.title}>Nhập SĐT để nhận điểm</h2>
-                <p className={styles.subtitle}>
-                  Nhập số điện thoại thành viên của bạn để cộng ngay điểm hoàn từ ly nước này vào ví.
-                </p>
+                <h2 className={styles.title}>{t.scan.phonePromptTitle}</h2>
+                <p className={styles.subtitle}>{t.scan.phonePromptSubtitle}</p>
 
                 {message && <div className={styles.phoneErrorMsg}>{message}</div>}
 
                 <form onSubmit={handlePhoneSubmit} className={styles.phoneForm}>
                   <input
                     type="tel"
-                    placeholder="Nhập SĐT của bạn (VD: 0901234567)"
+                    placeholder={t.scan.phonePlaceholder}
                     value={phoneInput}
                     onChange={(e) => {
                       setPhoneInput(e.target.value);
@@ -338,13 +341,13 @@ function ScanContent() {
                     id="scan-phone-input"
                   />
                   <button type="submit" className={styles.phoneLookupBtn}>
-                    Nhận hoàn điểm ngay
+                    {t.scan.claimBtn}
                   </button>
                 </form>
 
                 <div className={styles.phoneHint}>
                   <p>
-                    Chưa có tài khoản thành viên?{' '}
+                    {t.scan.noAccount}{' '}
                     <button
                       type="button"
                       className={styles.registerLink}
@@ -354,7 +357,7 @@ function ScanContent() {
                         )
                       }
                     >
-                      Đăng ký nhận 10.000đ + cộng mã này
+                      {t.scan.registerAndClaim}
                     </button>
                   </p>
                 </div>
@@ -367,11 +370,11 @@ function ScanContent() {
                 <div className={styles.spinner} />
                 <h2 className={styles.title}>
                   {status === 'looking_up'
-                    ? 'Đang kiểm tra tài khoản thành viên...'
-                    : 'Đang cộng điểm hoàn vào ví...'}
+                    ? t.scan.lookingUpTitle
+                    : t.scan.processingTitle}
                 </h2>
                 <p className={styles.subtitle}>
-                  Mã tem: <strong>{code}</strong>
+                  {t.scan.stickerCodeLabel} <strong>{code}</strong>
                 </p>
               </div>
             )}
@@ -382,46 +385,46 @@ function ScanContent() {
                 <div className={styles.successBadgeCircle}>
                   <CheckCircleIcon size={36} />
                 </div>
-                <h2 className={styles.title}>Tích điểm thành công!</h2>
+                <h2 className={styles.title}>{t.scan.successTitle}</h2>
                 <p className={styles.subtitle}>
                   {lookedUpUser ? (
                     <>
-                      Đã cộng hoàn điểm vào ví của <strong>{lookedUpUser.full_name}</strong> (
-                      {lookedUpUser.phone})
+                      {t.scan.creditedTo}
+                      <strong>{lookedUpUser.full_name}</strong> ({lookedUpUser.phone})
                     </>
                   ) : (
                     <>
-                      Đã cộng hoàn điểm vào ví của{' '}
-                      <strong>{profile?.full_name || 'bạn'}</strong>
+                      {t.scan.creditedTo}
+                      <strong>{profile?.full_name || t.scan.youLabel}</strong>
                     </>
                   )}
                 </p>
 
                 <div className={styles.resultCard}>
                   <div className={styles.resultRow}>
-                    <span>Mã tem trên ly</span>
+                    <span>{t.scan.rowCode}</span>
                     <span className={styles.resultCodeText}>{code}</span>
                   </div>
                   <div className={styles.resultRow}>
-                    <span>Giá trị ly nước</span>
+                    <span>{t.scan.rowDrinkVal}</span>
                     <span className={styles.resultValue}>{formatVND(result.drink_value)}</span>
                   </div>
                   <div className={styles.resultRow}>
-                    <span>Hoàn điểm theo hạng ({result.cashback_rate}%)</span>
+                    <span>{t.scan.rowCashback(result.cashback_rate)}</span>
                     <span className={styles.resultCashback}>
                       +{formatVND(result.cashback)} ★
                     </span>
                   </div>
                   {result.tier_changed && (
                     <div className={styles.tierUpBanner}>
-                      <span>Chúc mừng thăng hạng {result.new_tier_name}!</span>
+                      <span>{t.scan.tierUpMsg(result.new_tier_name)}</span>
                       {result.tier_bonus > 0 && (
-                        <small>+{formatVND(result.tier_bonus)} thưởng lên hạng</small>
+                        <small>{t.scan.tierUpBonus(formatVND(result.tier_bonus))}</small>
                       )}
                     </div>
                   )}
                   <div className={`${styles.resultRow} ${styles.resultTotal}`}>
-                    <span>Số dư ví thưởng mới</span>
+                    <span>{t.scan.rowNewBalance}</span>
                     <span className={styles.resultTotalVal}>
                       {formatVND(result.new_balance)}
                     </span>
@@ -434,7 +437,7 @@ function ScanContent() {
                     className={styles.homeBtn}
                     onClick={() => router.push('/')}
                   >
-                    Về thực đơn &amp; Dùng điểm đặt món
+                    {t.scan.backHomeUsePoints}
                   </button>
                 </div>
               </div>
@@ -446,23 +449,25 @@ function ScanContent() {
                 <div className={styles.statusCircleIcon}>
                   <QrScanIcon size={28} />
                 </div>
-                <h2 className={styles.title}>Quét bằng Camera điện thoại</h2>
+                <h2 className={styles.title}>{t.scan.noCodeTitle}</h2>
                 <p className={styles.subtitle}>
-                  Mở ứng dụng <strong>Camera</strong> trên điện thoại và hướng vào tem QR dán trên ly nước Ủ LAB. Điện thoại sẽ tự động mở đường dẫn nhận hoàn điểm.
+                  {t.scan.noCodeSubtitleBefore}
+                  <strong>{t.scan.noCodeSubtitleStrong}</strong>
+                  {t.scan.noCodeSubtitleAfter}
                 </p>
 
                 <div className={styles.guideStepsBox}>
                   <div className={styles.guideStepRow}>
                     <span className={styles.guideStepNum}>1</span>
-                    <span>Mở ứng dụng Camera mặc định trên iPhone hoặc Android</span>
+                    <span>{t.scan.guideStep1}</span>
                   </div>
                   <div className={styles.guideStepRow}>
                     <span className={styles.guideStepNum}>2</span>
-                    <span>Hướng vào tem QR dán trên ly Matcha / Cold Brew</span>
+                    <span>{t.scan.guideStep2}</span>
                   </div>
                   <div className={styles.guideStepRow}>
                     <span className={styles.guideStepNum}>3</span>
-                    <span>Chạm vào thông báo đường link để tự động cộng điểm vào ví</span>
+                    <span>{t.scan.guideStep3}</span>
                   </div>
                 </div>
 
@@ -470,14 +475,14 @@ function ScanContent() {
                 <form onSubmit={handleManualSubmit} className={styles.manualForm}>
                   <input
                     type="text"
-                    placeholder="Hoặc nhập mã in dưới tem nếu tem bị mờ..."
+                    placeholder={t.scan.manualPlaceholder}
                     value={manualInputCode}
                     onChange={(e) => setManualInputCode(e.target.value)}
                     className={styles.codeInput}
-                    aria-label="Mã tem QR"
+                    aria-label={t.scan.manualAria}
                   />
                   <button type="submit" className={styles.submitBtn}>
-                    Xác nhận
+                    {t.scan.manualSubmit}
                   </button>
                 </form>
 
@@ -486,7 +491,7 @@ function ScanContent() {
                   className={styles.linkBtnMuted}
                   onClick={() => router.push('/')}
                 >
-                  ← Quay về thực đơn đặt món
+                  {t.scan.backToMenuArrow}
                 </button>
               </div>
             )}
@@ -495,7 +500,7 @@ function ScanContent() {
             {status === 'error' && (
               <div className={styles.center}>
                 <div className={styles.errorCircleIcon}>!</div>
-                <h2 className={styles.title}>Không thể tích điểm</h2>
+                <h2 className={styles.title}>{t.scan.errorTitle}</h2>
                 <p className={styles.subtitle}>{message}</p>
                 <div className={styles.successActions}>
                   <button
@@ -506,14 +511,14 @@ function ScanContent() {
                       setStatus('no_code');
                     }}
                   >
-                    Nhập lại mã tem khác
+                    {t.scan.retryOtherCode}
                   </button>
                   <button
                     type="button"
                     className={styles.linkBtnMuted}
                     onClick={() => router.push('/')}
                   >
-                    ← Quay về thực đơn
+                    {t.scan.backToMenuShort}
                   </button>
                 </div>
               </div>
@@ -525,24 +530,27 @@ function ScanContent() {
   );
 }
 
-export default function ScanPage() {
+function ScanLoadingFallback() {
+  const { t } = useI18n();
   return (
-    <Suspense
-      fallback={
-        <div className={styles.pageWrapper}>
-          <div className={styles.page}>
-            <div className={styles.card}>
-              <div className={styles.cardBody}>
-                <div className={styles.center}>
-                  <div className={styles.spinner} />
-                  <p>Đang kiểm tra đường dẫn tích điểm...</p>
-                </div>
-              </div>
+    <div className={styles.pageWrapper}>
+      <div className={styles.page}>
+        <div className={styles.card}>
+          <div className={styles.cardBody}>
+            <div className={styles.center}>
+              <div className={styles.spinner} />
+              <p>{t.scan.loadingScan}</p>
             </div>
           </div>
         </div>
-      }
-    >
+      </div>
+    </div>
+  );
+}
+
+export default function ScanPage() {
+  return (
+    <Suspense fallback={<ScanLoadingFallback />}>
       <ScanContent />
     </Suspense>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import LanguageSync from "@/components/LanguageSync/LanguageSync";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
@@ -38,6 +39,7 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
+        <LanguageSync />
         {children}
       </body>
     </html>

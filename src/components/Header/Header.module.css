@@ -295,6 +295,46 @@
   color: #FFFFFF;
 }
 
+/* Language Toggle (VI | EN) */
+.langToggle {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 2px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.langOption {
+  height: 100%;
+  padding: 0 8px;
+  border-radius: 3px;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.langOption:hover {
+  color: var(--ink-deep);
+}
+
+.langOptionActive {
+  background: var(--ink-deep);
+  color: var(--ink-inverse);
+}
+
+.langOptionActive:hover {
+  color: var(--ink-inverse);
+}
+
 /* Member / Login Hairline Button */
 .tierChip {
   display: inline-flex;
@@ -475,7 +515,7 @@
   50% { transform: scale(1.1); }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1140px) {
   .fbBtn:not(.grabBtn) {
     width: 36px;
     padding: 0;
@@ -563,5 +603,12 @@
   .cartBtn {
     width: 34px;
     height: 34px;
+  }
+  .langToggle {
+    height: 34px;
+  }
+  .langOption {
+    padding: 0 6px;
+    font-size: 0.68rem;
   }
 }

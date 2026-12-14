@@ -6,6 +6,13 @@ import { formatVND, getAddonsForItem, MILK_OPTIONS } from '@/data/menu';
 import { useCartStore, type CartItem } from '@/store/cart';
 import { useAuth } from '@/hooks/useAuth';
 import {
+  useI18n,
+  localizeMenuItem,
+  localizeMilkOption,
+  localizeAddonName,
+  localizeSizeLabel,
+} from '@/lib/i18n/translations';
+import {
   ShoppingBagIcon,
   FlaskIcon,
   StarSolidIcon,
@@ -29,8 +36,6 @@ interface OrderSuccessInfo {
 }
 
 const FANPAGE_ID = process.env.NEXT_PUBLIC_MESSENGER_FANPAGE_ID || '61595629718216';
-
-const QUICK_NOTES = ['Ít ngọt', 'Đá riêng', 'Không đường', 'Nhiều đá'];
 
 async function copyToClipboard(text: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
@@ -82,6 +87,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
     toggleItemAddon,
   } = useCartStore();
   const { profile, spendPoints, refreshProfile } = useAuth();
+  const { locale, t } = useI18n();
   const drawerRef = useRef<HTMLDivElement>(null);
 
   const [fulfillmentType, setFulfillmentType] = useState<FulfillmentType>('PICKUP');
@@ -179,17 +185,17 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
     let cleanAddress = customerAddress.trim();
 
     if (!cleanName) {
-      setFormError('Vui lòng nhập họ và tên người đặt hàng.');
+      setFormError(t.cartDrawer.errMissingName);
       return;
     }
 
     if (!cleanPhone || !/^0\d{8,10}$/.test(cleanPhone)) {
-      setFormError('Vui lòng nhập số điện thoại hợp lệ (9–11 số, bắt đầu bằng số 0).');
+      setFormError(t.cartDrawer.errInvalidPhone);
       return;
     }
 
     if (!cleanAddress && fulfillmentType === 'DELIVERY') {
-      setFormError('Vui lòng nhập địa chỉ giao hàng chi tiết để quán giao tận nơi.');
+      setFormError(t.cartDrawer.errMissingAddress);
       return;
     }
 
@@ -319,7 +325,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
         ref={drawerRef}
         className={`${styles.drawer} ${isOpen ? styles.open : ''}`}
         role="dialog"
-        aria-label="Giỏ hàng đặt món Ủ LAB"
+        aria-label={t.cartDrawer.dialogAria}
       >
         {/* House Green Header Band */}
         <div className={styles.header}>
@@ -328,15 +334,15 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               <ShoppingBagIcon size={18} />
             </span>
             <div>
-              <h2 className={styles.title}>Đơn hàng của bạn</h2>
-              <span className={styles.subtitle}>Ủ LAB · Matcha &amp; Cold Brew</span>
+              <h2 className={styles.title}>{t.cartDrawer.title}</h2>
+              <span className={styles.subtitle}>{t.cartDrawer.subtitle}</span>
             </div>
           </div>
           <button
             type="button"
             className={styles.closeBtn}
             onClick={onClose}
-            aria-label="Đóng giỏ hàng"
+            aria-label={t.cartDrawer.closeAria}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -351,20 +357,22 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             <div className={styles.successBadgeWrap}>
               <CheckCircleIcon size={36} />
             </div>
-            <h3 className={styles.successTitle}>Đặt Đơn Thành Công!</h3>
-            <span className={styles.orderCodeBadge}>Mã đơn hàng: #{orderSuccess.code}</span>
-            <p className={styles.successDesc}>
-              Hệ thống Ủ LAB đã tiếp nhận đơn của bạn và gửi ngay tới quầy pha chế.
-            </p>
+            <h3 className={styles.successTitle}>{t.cartDrawer.successTitle}</h3>
+            <span className={styles.orderCodeBadge}>
+              {t.cartDrawer.orderCodeLabel(orderSuccess.code)}
+            </span>
+            <p className={styles.successDesc}>{t.cartDrawer.successDesc}</p>
 
             {/* Delivery vs Pickup Notice */}
             {orderSuccess.fulfillmentType === 'DELIVERY' ? (
               <div className={styles.noticeDeliveryBox}>
                 <span className={styles.noticeIcon}>🛵</span>
                 <div className={styles.noticeBoxText}>
-                  <strong>Giao Tới Nhà (Thanh toán COD)</strong>
+                  <strong>{t.cartDrawer.deliveryNoticeTitle}</strong>
                   <p>
-                    Quán đã nhận đơn hàng COD của bạn! Nhân viên sẽ liên hệ SĐT <strong>{orderSuccess.customerPhone}</strong> trong ít phút để xác nhận địa chỉ và báo phí ship trước khi giao hàng.
+                    {t.cartDrawer.deliveryNoticeDescBefore}
+                    <strong>{orderSuccess.customerPhone}</strong>
+                    {t.cartDrawer.deliveryNoticeDescAfter}
                   </p>
                 </div>
               </div>
@@ -372,10 +380,8 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               <div className={styles.noticePickupBox}>
                 <span className={styles.noticeIcon}>🏪</span>
                 <div className={styles.noticeBoxText}>
-                  <strong>Lấy Trực Tiếp Tại Quán</strong>
-                  <p>
-                    Đơn hàng đang được chuẩn bị tại quầy Ủ LAB (124/1 Xô Viết Nghệ Tĩnh, Thạnh Mỹ Tây). Bạn có thể ghé quán nhận và thanh toán tiền trực tiếp!
-                  </p>
+                  <strong>{t.cartDrawer.pickupNoticeTitle}</strong>
+                  <p>{t.cartDrawer.pickupNoticeDesc}</p>
                 </div>
               </div>
             )}
@@ -388,13 +394,13 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 rel="noopener noreferrer"
                 className={styles.contactZaloBtn}
               >
-                💬 Chat Zalo Quán
+                {t.cartDrawer.chatZalo}
               </a>
               <a
                 href="tel:0947038325"
                 className={styles.contactCallBtn}
               >
-                📞 Hotline: 0947.038.325
+                {t.cartDrawer.hotline}
               </a>
               <a
                 href={`https://m.me/${FANPAGE_ID}`}
@@ -402,7 +408,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 rel="noopener noreferrer"
                 className={styles.contactFbBtn}
               >
-                💬 Nhắn tin Facebook Messenger
+                {t.cartDrawer.messenger}
               </a>
             </div>
 
@@ -412,7 +418,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 className={styles.previewToggleBtn}
                 onClick={() => setShowPreview(!showPreview)}
               >
-                {showPreview ? 'Ẩn tóm tắt đơn ▲' : 'Xem tóm tắt đơn đã đặt ▼'}
+                {showPreview ? t.cartDrawer.hideSummary : t.cartDrawer.showSummary}
               </button>
 
               {showPreview && (
@@ -420,7 +426,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               )}
 
               <button type="button" className={styles.doneBtn} onClick={onClose}>
-                Hoàn tất &amp; Tiếp tục xem thực đơn
+                {t.cartDrawer.doneBtn}
               </button>
             </div>
           </div>
@@ -429,12 +435,10 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             <div className={styles.emptyIconCircle}>
               <FlaskIcon size={32} />
             </div>
-            <p className={styles.emptyText}>Chưa có món nào trong giỏ</p>
-            <p className={styles.emptySubtext}>
-              Khám phá thực đơn Matcha Fuji MK4 và Cold Brew ủ lạnh 18 giờ để bắt đầu đặt món.
-            </p>
+            <p className={styles.emptyText}>{t.cartDrawer.emptyText}</p>
+            <p className={styles.emptySubtext}>{t.cartDrawer.emptySubtext}</p>
             <button type="button" className={styles.emptyBrowseBtn} onClick={onClose}>
-              Xem thực đơn ngay
+              {t.cartDrawer.emptyBrowseBtn}
             </button>
           </div>
         ) : (
@@ -446,6 +450,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 {items.map((ci: CartItem) => {
                   const isBottled =
                     ci.sizeLabel === 'Chai' || ci.menuItem.categorySlug === 'cold-brew-chai';
+                  const localizedItem = localizeMenuItem(ci.menuItem, locale);
                   return (
                     <div
                       key={ci.cartKey || `${ci.menuItem.id}-${ci.sizeIndex}`}
@@ -455,7 +460,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                         {ci.menuItem.imageUrl ? (
                           <img
                             src={ci.menuItem.imageUrl}
-                            alt={ci.menuItem.name}
+                            alt={localizedItem.name}
                             style={{
                               width: '100%',
                               height: '100%',
@@ -472,30 +477,33 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
                       <div className={styles.itemDetails}>
                         <div className={styles.itemHeader}>
-                          <h4 className={styles.itemName}>{ci.menuItem.name}</h4>
+                          <h4 className={styles.itemName}>{localizedItem.name}</h4>
                           <button
                             type="button"
                             className={styles.removeBtn}
                             onClick={() =>
                               removeItem(ci.menuItem.id, ci.sizeIndex, ci.cartKey)
                             }
-                            aria-label={`Xoá ${ci.menuItem.name}`}
+                            aria-label={t.cartDrawer.removeAria(localizedItem.name)}
                           >
                             &times;
                           </button>
                         </div>
 
                         <span className={styles.itemMeta}>
-                          Size: <strong>{ci.sizeLabel}</strong> ({formatVND(ci.basePrice || ci.price)})
+                          {t.cartDrawer.sizeLabel}{' '}
+                          <strong>{localizeSizeLabel(ci.sizeLabel, locale, 'short')}</strong> (
+                          {formatVND(ci.basePrice || ci.price)})
                         </span>
 
                         {/* Milk Switch inside Cart for designated Matcha items */}
                         {!isBottled && ci.menuItem.hasMilkChoice && (
                           <div className={styles.cartOptRow}>
-                            <span className={styles.cartOptLabel}>Sữa (0đ):</span>
+                            <span className={styles.cartOptLabel}>{t.cartDrawer.milkRowLabel}</span>
                             <div className={styles.cartOptChips}>
                               {MILK_OPTIONS.map((milk) => {
                                 const active = (ci.milkOption || 'Sữa thanh trùng') === milk;
+                                const displayMilk = localizeMilkOption(milk, locale);
                                 return (
                                   <button
                                     key={milk}
@@ -503,7 +511,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                                     className={`${styles.cartOptChip} ${active ? styles.cartOptChipActive : ''}`}
                                     onClick={() => updateItemMilk(ci.cartKey, milk)}
                                   >
-                                    {active ? `✓ ${milk}` : milk}
+                                    {active ? `✓ ${displayMilk}` : displayMilk}
                                   </button>
                                 );
                               })}
@@ -514,10 +522,11 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                         {/* Add-on Toggles inside Cart (+ Kem Béo / + 1g Matcha Fuji chỉ cho dòng Matcha — Đồng giá 5.000đ) */}
                         {!isBottled && (
                           <div className={styles.cartOptRow}>
-                            <span className={styles.cartOptLabel}>Thêm (+5k):</span>
+                            <span className={styles.cartOptLabel}>{t.cartDrawer.addonsRowLabel}</span>
                             <div className={styles.cartOptChips}>
                               {getAddonsForItem(ci.menuItem).map((addon) => {
                                 const active = (ci.addons || []).some((a) => a.id === addon.id);
+                                const displayAddon = localizeAddonName(addon, locale);
                                 return (
                                   <button
                                     key={addon.id}
@@ -525,7 +534,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                                     className={`${styles.cartOptChip} ${active ? styles.cartOptChipActive : ''}`}
                                     onClick={() => toggleItemAddon(ci.cartKey, addon.id)}
                                   >
-                                    {active ? `✓ +${addon.name}` : `+ ${addon.name}`}
+                                    {active ? `✓ +${displayAddon}` : `+ ${displayAddon}`}
                                   </button>
                                 );
                               })}
@@ -546,7 +555,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                                   ci.cartKey
                                 )
                               }
-                              aria-label="Giảm số lượng"
+                              aria-label={t.cartDrawer.decQtyAria}
                             >
                               −
                             </button>
@@ -562,7 +571,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                                   ci.cartKey
                                 )
                               }
-                              aria-label="Tăng số lượng"
+                              aria-label={t.cartDrawer.incQtyAria}
                             >
                               +
                             </button>
@@ -579,17 +588,17 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
               {/* Customer Info & Fulfillment Options */}
               <div className={styles.customerForm}>
-                <span className={styles.sectionSmallTitle}>1. HÌNH THỨC ĐẶT HÀNG *</span>
+                <span className={styles.sectionSmallTitle}>{t.cartDrawer.step1Title}</span>
 
                 {/* Fulfillment Option Selector: 2 choices */}
-                <div className={styles.fulfillmentToggle} role="radiogroup" aria-label="Chọn hình thức đặt hàng">
+                <div className={styles.fulfillmentToggle} role="radiogroup" aria-label={t.cartDrawer.fulfillmentGroupAria}>
                   <button
                     type="button"
                     className={`${styles.fulfillmentBtn} ${fulfillmentType === 'PICKUP' ? styles.fulfillmentBtnActive : ''}`}
                     onClick={() => setFulfillmentType('PICKUP')}
                     aria-pressed={fulfillmentType === 'PICKUP'}
                   >
-                    <span>🏪 Lấy tại quán</span>
+                    <span>{t.cartDrawer.pickupOption}</span>
                   </button>
                   <button
                     type="button"
@@ -597,7 +606,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     onClick={() => setFulfillmentType('DELIVERY')}
                     aria-pressed={fulfillmentType === 'DELIVERY'}
                   >
-                    <span>🛵 COD giao tới nhà</span>
+                    <span>{t.cartDrawer.deliveryOption}</span>
                   </button>
                 </div>
 
@@ -607,30 +616,32 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   </div>
                 )}
 
-                <span className={styles.paymentSectionTitle} style={{ marginTop: 10 }}>2. THÔNG TIN KHÁCH HÀNG *</span>
+                <span className={styles.paymentSectionTitle} style={{ marginTop: 10 }}>
+                  {t.cartDrawer.step2Title}
+                </span>
                 <div className={styles.formRow}>
                   <input
                     type="text"
-                    placeholder="Họ và tên *"
+                    placeholder={t.cartDrawer.namePlaceholder}
                     value={customerName}
                     onChange={(e) => {
                       setCustomerName(e.target.value);
                       if (formError) setFormError('');
                     }}
                     className={styles.formInput}
-                    aria-label="Tên khách hàng"
+                    aria-label={t.cartDrawer.nameAria}
                     required
                   />
                   <input
                     type="tel"
-                    placeholder="Số điện thoại *"
+                    placeholder={t.cartDrawer.phonePlaceholder}
                     value={customerPhone}
                     onChange={(e) => {
                       setCustomerPhone(e.target.value);
                       if (formError) setFormError('');
                     }}
                     className={styles.formInput}
-                    aria-label="Số điện thoại"
+                    aria-label={t.cartDrawer.phoneAria}
                     required
                   />
                 </div>
@@ -639,8 +650,8 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   type="text"
                   placeholder={
                     fulfillmentType === 'DELIVERY'
-                      ? 'Địa chỉ nhận hàng chi tiết (Số nhà, đường, phường/xã) *'
-                      : 'Thời gian dự kiến ghé lấy (VD: 8h30 sáng nay, chiều nay...)'
+                      ? t.cartDrawer.addressDeliveryPlaceholder
+                      : t.cartDrawer.addressPickupPlaceholder
                   }
                   value={customerAddress}
                   onChange={(e) => {
@@ -648,19 +659,19 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     if (formError) setFormError('');
                   }}
                   className={styles.formInput}
-                  aria-label="Địa chỉ hoặc thời gian ghé lấy"
+                  aria-label={t.cartDrawer.addressAria}
                 />
 
                 <input
                   type="text"
-                  placeholder="Ghi chú khẩu vị: Ít ngọt, đá riêng, nhiều đá..."
+                  placeholder={t.cartDrawer.notePlaceholder}
                   value={customerNote}
                   onChange={(e) => setCustomerNote(e.target.value)}
                   className={styles.noteInput}
-                  aria-label="Ghi chú đơn hàng"
+                  aria-label={t.cartDrawer.noteAria}
                 />
                 <div className={styles.quickNotesRow}>
-                  {QUICK_NOTES.map((chip) => {
+                  {t.cartDrawer.quickNotes.map((chip) => {
                     const active = customerNote.includes(chip);
                     return (
                       <button
@@ -681,10 +692,10 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 <div className={styles.pointsHeader}>
                   <span className={styles.pointsLabel}>
                     <StarSolidIcon size={13} className={styles.goldIcon} />
-                    <span>Tích &amp; Trừ điểm SĐT Ủ LAB ({activeTierName} · {activeTierRate}%)</span>
+                    <span>{t.cartDrawer.pointsHeader(activeTierName, activeTierRate)}</span>
                   </span>
                   <span className={styles.pointsBalance}>
-                    Số dư: <strong>{formatVND(userPointBalance)}</strong>
+                    {t.cartDrawer.balanceLabel} <strong>{formatVND(userPointBalance)}</strong>
                   </span>
                 </div>
                 <div className={styles.pointsInput}>
@@ -701,11 +712,11 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     className={styles.input}
                     placeholder={
                       profile
-                        ? 'Nhập số điểm muốn trừ...'
-                        : 'Đăng nhập hoặc đọc SĐT tại quầy để trừ điểm...'
+                        ? t.cartDrawer.pointsPlaceholderLoggedIn
+                        : t.cartDrawer.pointsPlaceholderGuest
                     }
                     disabled={!profile || maxUsablePoints <= 0}
-                    aria-label="Số điểm thưởng muốn dùng"
+                    aria-label={t.cartDrawer.pointsInputAria}
                   />
                   <button
                     type="button"
@@ -713,7 +724,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     onClick={() => setPointsToUse(maxUsablePoints)}
                     disabled={!profile || maxUsablePoints <= 0}
                   >
-                    Dùng tối đa
+                    {t.cartDrawer.useAllBtn}
                   </button>
                 </div>
                 <div
@@ -726,8 +737,12 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   }}
                 >
                   {pointsToUse > 0
-                    ? `⚠️ Lưu ý: Đơn hàng có áp dụng trừ điểm ví (-${formatVND(pointsToUse)}) sẽ không tích điểm mới.`
-                    : `✨ Đọc SĐT tại quầy hoặc xác nhận đơn để tích tự động +${formatVND(estimatedOrderCashback)} (${activeTierRate}% hạng ${activeTierName}).`}
+                    ? t.cartDrawer.pointsWarningUsed(formatVND(pointsToUse))
+                    : t.cartDrawer.pointsHintEarn(
+                        formatVND(estimatedOrderCashback),
+                        activeTierRate,
+                        activeTierName
+                      )}
                 </div>
               </div>
             </div>
@@ -736,32 +751,36 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             <div className={styles.footerDock}>
               <div className={styles.summary}>
                 <div className={styles.summaryRow}>
-                  <span>Hình thức đặt hàng</span>
+                  <span>{t.cartDrawer.summaryFulfillment}</span>
                   <strong>
-                    {fulfillmentType === 'DELIVERY' ? '🛵 COD giao tới nhà' : '🏪 Lấy tại quán'}
+                    {fulfillmentType === 'DELIVERY'
+                      ? t.cartDrawer.deliveryOption
+                      : t.cartDrawer.pickupOption}
                   </strong>
                 </div>
                 <div className={styles.summaryRow}>
-                  <span>Tạm tính ({items.reduce((s: number, i: CartItem) => s + i.quantity, 0)} món)</span>
+                  <span>
+                    {t.cartDrawer.summarySubtotal(
+                      items.reduce((s: number, i: CartItem) => s + i.quantity, 0)
+                    )}
+                  </span>
                   <span>{formatVND(subtotal)}</span>
                 </div>
                 {pointsToUse > 0 && (
                   <div className={`${styles.summaryRow} ${styles.discount}`}>
-                    <span>Ưu đãi trừ điểm ví</span>
+                    <span>{t.cartDrawer.summaryDiscount}</span>
                     <span>−{formatVND(pointsToUse)}</span>
                   </div>
                 )}
                 <div className={`${styles.summaryRow} ${styles.total}`}>
-                  <span>Tổng thanh toán</span>
+                  <span>{t.cartDrawer.summaryTotal}</span>
                   <span>{formatVND(totalDue)}</span>
                 </div>
               </div>
 
               <div className={styles.actions}>
                 {fulfillmentType === 'DELIVERY' && (
-                  <div className={styles.shipNoticeFooter}>
-                    🛵 Lưu ý: giá chưa bao gồm tiền ship
-                  </div>
+                  <div className={styles.shipNoticeFooter}>{t.cartDrawer.shipNotice}</div>
                 )}
                 <button
                   type="button"
@@ -770,10 +789,10 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   id="cart-send-order-btn"
                 >
                   <CheckCircleIcon size={19} />
-                  <span>Xác Nhận Đặt Đơn</span>
+                  <span>{t.cartDrawer.confirmOrderBtn}</span>
                 </button>
                 <button type="button" className={styles.clearBtn} onClick={clearCart}>
-                  Xóa toàn bộ giỏ hàng
+                  {t.cartDrawer.clearCartBtn}
                 </button>
               </div>
             </div>
