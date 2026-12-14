@@ -115,9 +115,6 @@ export default function Home() {
               <h1 className={styles.mastheadTitle}>
                 Matcha thủ công &amp; Cold Brew ủ lạnh 18 giờ.
               </h1>
-              <p className={styles.mastheadSub}>
-                Bột trà xanh Uji Fuji MK4 đánh chasen tươi mỗi phần cùng hạt Arabica Cầu Đất chiết xuất chậm. Phục vụ tại quầy {STORE_ADDRESS}.
-              </p>
             </div>
 
             <div className={styles.mastheadNoteBox}>

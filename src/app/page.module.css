@@ -67,13 +67,6 @@
   max-width: 660px;
 }
 
-.mastheadSub {
-  font-size: 0.9375rem;
-  color: var(--ink-muted);
-  line-height: 1.6;
-  max-width: 580px;
-}
-
 .mastheadNoteBox {
   background: var(--surface-card);
   border: 1px solid var(--border);
