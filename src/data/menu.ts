@@ -54,6 +54,7 @@ export interface MenuItem {
   shelfLife?: string; // For bottled products
   tag?: string;
   isAvailable?: boolean;
+  posOnly?: boolean;
 }
 
 export interface MenuCategory {
@@ -295,8 +296,57 @@ export const menuData: MenuCategory[] = [
   },
 ];
 
-// Flatten all items for easy search/filter
+// Flatten all items for easy search/filter (public storefront menu only)
 export const allMenuItems: MenuItem[] = menuData.flatMap((cat) => cat.items);
+
+// POS-only items (available in POS counter catalog, never displayed on public storefront menu)
+export const POS_ONLY_MENU_ITEMS: MenuItem[] = [
+  {
+    id: 'special-order-cold-brew-chai',
+    name: 'Special Order Cold Brew Chai',
+    description: 'Đặt riêng tại quầy POS · Cà phê ủ lạnh đóng chai theo yêu cầu',
+    category: 'Cold Brew Chai',
+    categorySlug: 'cold-brew-chai',
+    tag: 'POS Only',
+    badgeLabel: 'POS Only',
+    posOnly: true,
+    isAvailable: true,
+    sizes: [
+      { label: 'Chai', price: 85000 },
+    ],
+  },
+];
+
+// Return cloned categories with POS-only items merged into their matching categories
+export function buildPosMenuCategories(
+  baseCategories: MenuCategory[] = menuData
+): MenuCategory[] {
+  return baseCategories.map((cat) => {
+    const extraItems = POS_ONLY_MENU_ITEMS.filter(
+      (posItem) =>
+        posItem.categorySlug === cat.slug &&
+        !cat.items.some(
+          (existing) =>
+            existing.id === posItem.id ||
+            existing.name.trim().toLowerCase() === posItem.name.trim().toLowerCase()
+        )
+    ).map((posItem) => ({
+      ...posItem,
+      sizes: posItem.sizes.map((s) => ({ ...s })),
+    }));
+
+    return {
+      ...cat,
+      items: [
+        ...cat.items.map((item) => ({
+          ...item,
+          sizes: item.sizes.map((s) => ({ ...s })),
+        })),
+        ...extraItems,
+      ],
+    };
+  });
+}
 
 // Helper: format VND
 export function formatVND(amount: number): string {

@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import styles from './POSPanel.module.css';
 import {
+  buildPosMenuCategories,
   menuData as fallbackMenuData,
   formatVND,
   isMatchaItem,
@@ -80,7 +81,9 @@ export default function POSPanel() {
   const customerPhoneInputRef = useRef<HTMLInputElement>(null);
 
   // ── POS Menu & Staff State ──
-  const [categories, setCategories] = useState<MenuCategory[]>(fallbackMenuData);
+  const [categories, setCategories] = useState<MenuCategory[]>(() =>
+    buildPosMenuCategories(fallbackMenuData)
+  );
   const [loadingMenu, setLoadingMenu] = useState<boolean>(true);
   const [menuError, setMenuError] = useState<string | null>(null);
   const [staffInfo, setStaffInfo] = useState<{
@@ -428,11 +431,19 @@ export default function POSPanel() {
   // Filtered menu categories & items for display
   const displayedCategories = useMemo(() => {
     const q = menuSearch.trim().toLowerCase();
+    const compactQ = q.replace(/\s+/g, '');
     return categories
       .filter((c) => selectedCategorySlug === 'all' || c.slug === selectedCategorySlug)
       .map((c) => ({
         ...c,
-        items: c.items.filter((item) => !q || item.name.toLowerCase().includes(q)),
+        items: c.items.filter((item) => {
+          if (!q) return true;
+          const lowerName = item.name.toLowerCase();
+          return (
+            lowerName.includes(q) ||
+            lowerName.replace(/\s+/g, '').includes(compactQ)
+          );
+        }),
       }))
       .filter((c) => c.items.length > 0);
   }, [categories, selectedCategorySlug, menuSearch]);
@@ -1522,6 +1533,11 @@ export default function POSPanel() {
                                     )}
                                     <span className={styles.posDrinkName}>{item.name}</span>
                                   </div>
+                                  {item.posOnly && (
+                                    <span className={styles.posOnlyTag}>
+                                      {item.badgeLabel || 'POS Only'}
+                                    </span>
+                                  )}
                                   {item.isSignature && (
                                     <span className={styles.sigTag}>
                                       ★ {item.badgeLabel || 'Signature'}

@@ -1,4 +1,9 @@
-import { allMenuItems, isMatchaItem, type MenuItem as StaticMenuItem } from '../../data/menu';
+import {
+  allMenuItems,
+  isMatchaItem,
+  POS_ONLY_MENU_ITEMS,
+  type MenuItem as StaticMenuItem,
+} from '../../data/menu';
 
 export const DEFAULT_BUSINESS_ID = '00000000-0000-0000-0000-000000000001';
 export const DEFAULT_LOCATION_ID = '00000000-0000-0000-0000-000000000002';
@@ -187,6 +192,11 @@ export function normalizePosItems(
   for (const topping of POS_STANDALONE_TOPPINGS) {
     if (!effectiveCatalog.some((m) => m.id === topping.id)) {
       effectiveCatalog.push(topping);
+    }
+  }
+  for (const posItem of POS_ONLY_MENU_ITEMS) {
+    if (!effectiveCatalog.some((m) => m.id === posItem.id)) {
+      effectiveCatalog.push(posItem);
     }
   }
 

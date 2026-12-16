@@ -13,7 +13,7 @@ export async function GET() {
     }
 
     const [catalog, ctx] = await Promise.all([
-      getPosMenuCatalog(),
+      getPosMenuCatalog({ includePosOnly: true }),
       getPosLocationAndShiftContext(staff),
     ]);
 

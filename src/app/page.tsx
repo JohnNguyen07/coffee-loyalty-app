@@ -58,7 +58,15 @@ export default function Home() {
         if (!isMounted || !res.ok) return;
         const data = await res.json();
         if (Array.isArray(data.categories) && data.categories.length > 0) {
-          setLiveCategories(data.categories);
+          const publicCategories = (data.categories as MenuCategory[])
+            .map((cat) => ({
+              ...cat,
+              items: cat.items.filter((item) => item.posOnly !== true),
+            }))
+            .filter((cat) => cat.items.length > 0);
+          if (publicCategories.length > 0) {
+            setLiveCategories(publicCategories);
+          }
         }
       } catch {
         // Fallback to static menuData

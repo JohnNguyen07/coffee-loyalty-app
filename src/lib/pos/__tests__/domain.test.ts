@@ -20,7 +20,12 @@ import {
   validateHoldCartInput,
 } from '../domain';
 import { buildBaristaTicketHtml, buildCustomerReceiptHtml } from '../print-templates';
-import { allMenuItems } from '../../../data/menu';
+import {
+  allMenuItems,
+  buildPosMenuCategories,
+  menuData,
+  POS_ONLY_MENU_ITEMS,
+} from '../../../data/menu';
 
 describe('M01 POS Domain Logic', () => {
   it('calculates cart subtotal, size price, and addons accurately using server catalog', () => {
@@ -821,5 +826,75 @@ describe('M01 V2 Multi-channel POS, Fulfillment, Menu & Print Extensions', () =>
     assert.ok(normalized[1].options.addons.some((a) => a.id === 'kem-beo'));
     assert.equal(normalized[1].options.addons.some((a) => a.id === '1g-matcha-fuji'), false);
     assert.equal(normalized[1].unitPrice, 45000);
+  });
+
+  it('includes Special Order Cold Brew Chai (85.000đ) in POS-only catalog while keeping it off public menuData', () => {
+    const posSpecialItem = POS_ONLY_MENU_ITEMS.find(
+      (item) => item.id === 'special-order-cold-brew-chai'
+    );
+    assert.ok(posSpecialItem);
+    assert.equal(posSpecialItem.name, 'Special Order Cold Brew Chai');
+    assert.equal(posSpecialItem.categorySlug, 'cold-brew-chai');
+    assert.equal(posSpecialItem.posOnly, true);
+    assert.deepEqual(posSpecialItem.sizes, [{ label: 'Chai', price: 85000 }]);
+
+    // Public menuData & allMenuItems must NOT contain Special Order Cold Brew Chai or any posOnly item
+    assert.equal(
+      menuData.some((cat) =>
+        cat.items.some(
+          (item) => item.id === 'special-order-cold-brew-chai' || item.posOnly === true
+        )
+      ),
+      false
+    );
+    assert.equal(
+      allMenuItems.some(
+        (item) => item.id === 'special-order-cold-brew-chai' || item.posOnly === true
+      ),
+      false
+    );
+
+    // buildPosMenuCategories merges it into Cold Brew Chai without mutating menuData
+    const posCategories = buildPosMenuCategories(menuData);
+    const publicBottleCat = menuData.find((c) => c.slug === 'cold-brew-chai');
+    const posBottleCat = posCategories.find((c) => c.slug === 'cold-brew-chai');
+    assert.ok(publicBottleCat && posBottleCat);
+    assert.equal(posBottleCat.items.length, publicBottleCat.items.length + 1);
+    assert.equal(
+      posBottleCat.items.some((item) => item.id === 'special-order-cold-brew-chai'),
+      true
+    );
+    assert.equal(
+      publicBottleCat.items.some((item) => item.id === 'special-order-cold-brew-chai'),
+      false
+    );
+
+    // Pricing in POS domain: 85,000đ, bottled defaults, ignores cup addons
+    const orderResult = calculatePosOrderTotals({
+      items: [
+        {
+          itemId: 'special-order-cold-brew-chai',
+          productName: 'Special Order Cold Brew Chai',
+          sizeLabel: 'Chai',
+          quantity: 1,
+          options: { addons: ['kem-beo'] },
+        },
+      ],
+      paymentMethod: 'CASH',
+      amountReceived: 100000,
+      staffRole: 'CASHIER',
+    });
+
+    assert.equal(orderResult.validation.valid, true);
+    assert.equal(orderResult.totals.items.length, 1);
+    assert.equal(orderResult.totals.items[0].productName, 'Special Order Cold Brew Chai');
+    assert.equal(orderResult.totals.items[0].sizeLabel, 'Chai');
+    assert.equal(orderResult.totals.items[0].unitPrice, 85000);
+    assert.equal(orderResult.totals.items[0].options.sweetness, 'Nguyên bản (Chai)');
+    assert.equal(orderResult.totals.items[0].options.ice, 'Ướp lạnh (Chai)');
+    assert.equal(orderResult.totals.items[0].options.addons.length, 0);
+    assert.equal(orderResult.totals.subtotal, 85000);
+    assert.equal(orderResult.totals.totalDue, 85000);
+    assert.equal(orderResult.totals.changeDue, 15000);
   });
 });

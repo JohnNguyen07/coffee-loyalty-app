@@ -2,7 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { escapeFilterInput, type PosStaffContext } from '@/lib/auth-utils';
-import { menuData, allMenuItems, type MenuCategory, type MenuItem } from '@/data/menu';
+import {
+  menuData,
+  allMenuItems,
+  POS_ONLY_MENU_ITEMS,
+  type MenuCategory,
+  type MenuItem,
+} from '@/data/menu';
 import { processPosOrderInventory, reversePosOrderInventory } from '@/lib/inventory/pos-integration';
 import { buildUserRbacProfile } from '@/lib/rbac/domain';
 import { createMemberAuthUser } from '@/lib/customers/auth-provision';
@@ -784,10 +790,50 @@ function appendCustomProductsForCategory(
   }
 }
 
+function isPosOnlyMenuItem(item: Pick<MenuItem, 'id' | 'name' | 'posOnly'>): boolean {
+  if (item.posOnly === true) return true;
+  const lowerName = item.name.trim().toLowerCase();
+  return POS_ONLY_MENU_ITEMS.some(
+    (posItem) => posItem.id === item.id || posItem.name.trim().toLowerCase() === lowerName
+  );
+}
+
+function applyPosOnlyCatalogFilter(
+  catSlug: string,
+  catItems: MenuItem[],
+  store: PersistedPosStore,
+  includePosOnly: boolean
+): MenuItem[] {
+  if (!includePosOnly) {
+    return catItems.filter((item) => !isPosOnlyMenuItem(item));
+  }
+
+  const nextItems = [...catItems];
+  for (const posItem of POS_ONLY_MENU_ITEMS) {
+    if (posItem.categorySlug !== catSlug) continue;
+    const alreadyPresent = nextItems.some(
+      (ci) =>
+        ci.id === posItem.id ||
+        ci.name.trim().toLowerCase() === posItem.name.trim().toLowerCase()
+    );
+    if (!alreadyPresent) {
+      const resolved = applyCatalogItemOverrides(
+        { ...posItem, isAvailable: true, posOnly: true },
+        store
+      );
+      if (resolved) {
+        nextItems.push({ ...resolved, posOnly: true });
+      }
+    }
+  }
+  return nextItems;
+}
+
 /**
  * Fetch POS menu categories, items, sizes, and customization options.
  */
-export async function getPosMenuCatalog() {
+export async function getPosMenuCatalog(options?: { includePosOnly?: boolean }) {
+  const includePosOnly = options?.includePosOnly === true;
   const store = syncMemoryCachesFromStore();
   const adminClient = createAdminClient();
 
@@ -910,13 +956,19 @@ export async function getPosMenuCatalog() {
         }
 
         appendCustomProductsForCategory(cat.slug, catItems, store);
+        const finalCatItems = applyPosOnlyCatalogFilter(
+          cat.slug,
+          catItems,
+          store,
+          includePosOnly
+        );
 
         return {
           name: cat.name,
           slug: cat.slug,
           icon: staticCat?.icon || '☕',
           subtitle: staticCat?.subtitle,
-          items: catItems,
+          items: finalCatItems,
         };
       });
 
@@ -938,9 +990,15 @@ export async function getPosMenuCatalog() {
       .map((item) => applyCatalogItemOverrides({ ...item, isAvailable: true }, store))
       .filter((item): item is MenuItem => item !== null);
     appendCustomProductsForCategory(cat.slug, catItems, store);
+    const finalCatItems = applyPosOnlyCatalogFilter(
+      cat.slug,
+      catItems,
+      store,
+      includePosOnly
+    );
     return {
       ...cat,
-      items: catItems,
+      items: finalCatItems,
     };
   });
 
@@ -1277,7 +1335,7 @@ export async function createPosOrder(
   }
 
   // 3. Calculate and validate order totals, discounts, points, and payment
-  const { categories } = await getPosMenuCatalog();
+  const { categories } = await getPosMenuCatalog({ includePosOnly: true });
   const dynamicCatalog = categories.flatMap((c) => c.items);
 
   const calc = calculatePosOrderTotals({

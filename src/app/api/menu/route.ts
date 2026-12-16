@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const catalog = await getPosMenuCatalog();
+    const catalog = await getPosMenuCatalog({ includePosOnly: false });
     return NextResponse.json({
       categories: catalog.categories,
     });
