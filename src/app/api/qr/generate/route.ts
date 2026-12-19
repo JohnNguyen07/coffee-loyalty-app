@@ -1,17 +1,22 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import {
+  CUP_QR_EXPIRY_HOURS,
+  buildCupQrScanUrl,
+  generateCupQrTokenCode,
+} from '@/lib/pos/domain';
 import { NextRequest, NextResponse } from 'next/server';
-import { randomBytes } from 'crypto';
 
-// POST /api/qr/generate — POS/Admin generates QR code for a drink price
+// POST /api/qr/generate — Generate single-use QR code (ulabbrew.com/scan?<CODE>)
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient();
     const adminClient = createAdminClient();
 
-    // Check if there is an authenticated user
     let creatorId: string | null = null;
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (user) {
       let { data: profile } = await adminClient
@@ -42,13 +47,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Giá trị ly nước không hợp lệ' }, { status: 400 });
     }
 
-    // Generate unique code or use custom formatted code
-    const randomHex = randomBytes(4).toString('hex').toUpperCase();
-    const code = custom_code || `QR-${value}-${Date.now().toString(36).toUpperCase()}-${randomHex}`;
+    const code =
+      typeof custom_code === 'string' && custom_code.trim()
+        ? custom_code.trim().slice(0, 32)
+        : generateCupQrTokenCode('ULB');
 
-    // Set expiration: 48 hours from now
     const expiresAt = new Date();
-    expiresAt.setHours(expiresAt.getHours() + 48);
+    expiresAt.setHours(expiresAt.getHours() + CUP_QR_EXPIRY_HOURS);
 
     const { data: qrToken, error } = await adminClient
       .from('qr_tokens')
@@ -63,22 +68,16 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
 
     if (error) {
-      console.warn('QR insert warning (falling back to generated object):', error);
+      console.warn('QR insert warning:', error);
+      return NextResponse.json({ error: 'Không lưu được mã QR vào cơ sở dữ liệu' }, { status: 500 });
     }
-
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
     return NextResponse.json({
       success: true,
       code,
       drink_value: value,
-      qr_token: qrToken || {
-        code,
-        drink_value: value,
-        status: 'ACTIVE',
-        expires_at: expiresAt.toISOString(),
-      },
-      scan_url: `${appUrl}/scan?code=${encodeURIComponent(code)}`,
+      qr_token: qrToken,
+      scan_url: buildCupQrScanUrl(code),
     });
   } catch (err: any) {
     console.error('QR generate API error:', err);

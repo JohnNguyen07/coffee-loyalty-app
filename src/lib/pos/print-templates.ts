@@ -1,5 +1,11 @@
+import QRCode from 'qrcode';
 import { formatVND } from '@/data/menu';
-import type { FulfillmentStatus } from './domain';
+import {
+  allocateOrderCupStickers,
+  buildCupQrScanUrl,
+  type CupQrTokenMeta,
+  type FulfillmentStatus,
+} from './domain';
 
 export interface PrintablePosOrder {
   orderCode: string;
@@ -22,6 +28,7 @@ export interface PrintablePosOrder {
   fulfillmentStatus?: FulfillmentStatus;
   pointsEarned?: number;
   memberPointBalance?: number;
+  cupQrTokens?: CupQrTokenMeta[];
   createdAt: string;
   items: {
     productName: string;
@@ -31,6 +38,27 @@ export interface PrintablePosOrder {
     subtotal: number;
     optionsSummary: string;
   }[];
+}
+
+function renderQrSvg(text: string): string {
+  try {
+    const qr = QRCode.create(text, { errorCorrectionLevel: 'L' });
+    const size = qr.modules.size;
+    const data = qr.modules.data;
+    const quiet = 1;
+    const total = size + quiet * 2;
+    let paths = '';
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (data[r * size + c]) {
+          paths += `M${c + quiet},${r + quiet}h1v1h-1z`;
+        }
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" class="qr-svg"><rect width="${total}" height="${total}" fill="#FFFFFF"/><path d="${paths}" fill="#000000"/></svg>`;
+  } catch {
+    return '';
+  }
 }
 
 export interface PrintLocationMeta {
@@ -83,7 +111,9 @@ function escapeHtml(str: string): string {
 }
 
 /**
- * Generate printable HTML for Phiếu Pha Chế (Barista Ticket & Cup Labels).
+ * Generate printable HTML for Tem Dán Ly 50mm × 30mm (Barista Info + Single-Use Loyalty QR).
+ * Each cup receives its own 50×30mm landscape sticker containing drink/bar info on the left
+ * and a scannable QR code (`https://ulabbrew.com/scan?<CODE>`) on the right.
  */
 export function buildBaristaTicketHtml(
   order: PrintablePosOrder,
@@ -95,51 +125,68 @@ export function buildBaristaTicketHtml(
     minute: '2-digit',
     day: '2-digit',
     month: '2-digit',
-    year: 'numeric',
   });
 
-  // Expand each item quantity into individual cup stickers so barista can stick one per cup
-  const expandedCups: {
-    cupIndex: number;
-    totalCups: number;
-    productName: string;
-    sizeLabel: string;
-    optionsSummary: string;
-  }[] = [];
+  const cups: CupQrTokenMeta[] =
+    order.cupQrTokens && order.cupQrTokens.length > 0
+      ? order.cupQrTokens
+      : allocateOrderCupStickers({
+          items: order.items.map((it) => ({
+            productName: it.productName,
+            sizeLabel: it.sizeLabel,
+            quantity: it.quantity,
+            unitPrice: it.unitPrice,
+            optionsSummary: it.optionsSummary || '100% đường · 100% đá',
+          })),
+          subtotal: order.subtotal,
+          discountAmount: order.discountAmount,
+          pointsUsed: order.pointsUsed,
+          codeGenerator: () => '',
+        });
 
-  const totalCups = order.items.reduce((sum, it) => sum + it.quantity, 0);
-  let counter = 1;
-  for (const item of order.items) {
-    for (let i = 0; i < item.quantity; i++) {
-      expandedCups.push({
-        cupIndex: counter++,
-        totalCups,
-        productName: item.productName,
-        sizeLabel: item.sizeLabel,
-        optionsSummary: item.optionsSummary || '100% đường · 100% đá',
-      });
-    }
-  }
+  const shortType =
+    order.orderType === 'DINE_IN'
+      ? 'Tại quán'
+      : order.orderType === 'DELIVERY'
+        ? 'Giao hàng'
+        : 'Mang đi';
 
-  const cupsHtml = expandedCups
-    .map(
-      (cup) => `
-      <div class="cup-ticket">
-        <div class="cup-top">
-          <span class="order-code">#${escapeHtml(order.orderCode)}</span>
-          <span class="cup-seq">Ly ${cup.cupIndex}/${cup.totalCups}</span>
+  const cupsHtml = cups
+    .map((cup) => {
+      const scanUrl = cup.code ? buildCupQrScanUrl(cup.code) : '';
+      const qrSvg = scanUrl ? renderQrSvg(scanUrl) : '';
+      const rightPanel = qrSvg
+        ? `
+          <div class="qr-col">
+            ${qrSvg}
+            <div class="qr-brand">ulabbrew.com</div>
+            <div class="qr-code">${escapeHtml(cup.code)}</div>
+          </div>
+        `
+        : `
+          <div class="qr-col no-qr">
+            <div class="no-qr-title">${order.pointsUsed > 0 ? 'ĐÃ DÙNG VÍ' : 'KHÔNG TÍCH'}</div>
+            <div class="no-qr-sub">Không tích<br/>điểm mới</div>
+          </div>
+        `;
+
+      return `
+      <div class="cup-sticker">
+        <div class="info-col">
+          <div class="cup-top">
+            <span class="order-code">#${escapeHtml(order.orderCode)}</span>
+            <span class="cup-seq">Ly ${cup.cupIndex}/${cup.totalCups}</span>
+          </div>
+          <div class="order-meta">${escapeHtml(shortType)} · ${escapeHtml(timeStr)}</div>
+          <div class="drink-name">${escapeHtml(cup.productName)} <span class="drink-size">Size ${escapeHtml(cup.sizeLabel)}</span></div>
+          <div class="drink-options">${escapeHtml(cup.optionsSummary || '100% đường · 100% đá')}</div>
+          ${order.note ? `<div class="order-note">GC: ${escapeHtml(order.note)}</div>` : ''}
+          <div class="cup-footer">${escapeHtml(loc.locationName)} · ${escapeHtml(order.customerName)}</div>
         </div>
-        <div class="order-type">${escapeHtml(ORDER_TYPE_LABEL[order.orderType] || order.orderType)} · ${escapeHtml(timeStr)}</div>
-        <div class="drink-title">
-          <span class="drink-name">${escapeHtml(cup.productName)}</span>
-          <span class="drink-size">Size ${escapeHtml(cup.sizeLabel)}</span>
-        </div>
-        <div class="drink-options">${escapeHtml(cup.optionsSummary)}</div>
-        ${order.note ? `<div class="order-note">Ghi chú đơn: ${escapeHtml(order.note)}</div>` : ''}
-        <div class="cup-footer">${escapeHtml(loc.locationName)} · KH: ${escapeHtml(order.customerName)}</div>
+        ${rightPanel}
       </div>
-    `
-    )
+    `;
+    })
     .join('');
 
   return `
@@ -147,11 +194,11 @@ export function buildBaristaTicketHtml(
     <html lang="vi">
     <head>
       <meta charset="utf-8" />
-      <title>Phiếu Pha Chế #${escapeHtml(order.orderCode)} - Ủ LAB</title>
+      <title>Tem Ly 50x30 #${escapeHtml(order.orderCode)} - Ủ LAB</title>
       <style>
         @page {
-          size: 80mm auto;
-          margin: 2mm;
+          size: 50mm 30mm;
+          margin: 0;
         }
         * {
           box-sizing: border-box;
@@ -159,85 +206,152 @@ export function buildBaristaTicketHtml(
           padding: 0;
         }
         body {
-          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-          width: 74mm;
-          margin: 0 auto;
-          color: #111827;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+          color: #000000;
           background: #FFFFFF;
         }
-        .cup-ticket {
-          border: 1.5px solid #1E3932;
-          border-radius: 6px;
-          padding: 3.5mm;
-          margin-bottom: 3.5mm;
-          page-break-inside: avoid;
+        .cup-sticker {
+          width: 50mm;
+          height: 30mm;
+          padding: 1.5mm;
+          display: flex;
+          gap: 1.2mm;
+          align-items: stretch;
+          overflow: hidden;
+          page-break-after: always;
+          break-after: page;
+        }
+        .cup-sticker:last-child {
+          page-break-after: auto;
+          break-after: auto;
+        }
+        .info-col {
+          flex: 1;
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          border-right: 0.25mm dashed #9CA3AF;
+          padding-right: 1.2mm;
         }
         .cup-top {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          border-bottom: 1px dashed #9CA3AF;
-          padding-bottom: 1.5mm;
-          margin-bottom: 1.5mm;
+          gap: 1mm;
         }
         .order-code {
-          font-size: 12pt;
+          font-size: 6.2pt;
           font-weight: 900;
           font-family: monospace;
-          color: #1E3932;
+          white-space: nowrap;
         }
         .cup-seq {
-          font-size: 10pt;
+          font-size: 5.8pt;
           font-weight: 800;
-          background: #1E3932;
+          background: #000000;
           color: #FFFFFF;
-          padding: 1px 6px;
-          border-radius: 4px;
+          padding: 0.3mm 1mm;
+          border-radius: 0.6mm;
+          white-space: nowrap;
         }
-        .order-type {
-          font-size: 8pt;
+        .order-meta {
+          font-size: 5.3pt;
           font-weight: 600;
-          color: #4B5563;
-          margin-bottom: 2mm;
-        }
-        .drink-title {
-          display: flex;
-          justify-content: space-between;
-          align-items: baseline;
-          gap: 6px;
-          margin-bottom: 1.5mm;
+          color: #374151;
+          line-height: 1.1;
         }
         .drink-name {
-          font-size: 12pt;
-          font-weight: 800;
-          color: #000000;
+          font-size: 7.4pt;
+          font-weight: 900;
+          line-height: 1.12;
+          max-height: 7.5mm;
+          overflow: hidden;
         }
         .drink-size {
-          font-size: 10pt;
+          font-size: 6.4pt;
           font-weight: 800;
-          color: #006241;
           white-space: nowrap;
         }
         .drink-options {
-          font-size: 9.5pt;
+          font-size: 5.6pt;
           font-weight: 700;
-          color: #1F2937;
-          background: #F3F4F6;
-          padding: 2mm;
-          border-radius: 4px;
-          margin-bottom: 1.5mm;
+          line-height: 1.15;
+          max-height: 6.5mm;
+          overflow: hidden;
         }
         .order-note {
-          font-size: 8.5pt;
+          font-size: 5.2pt;
           font-weight: 700;
-          color: #B45309;
-          margin-bottom: 1.5mm;
+          line-height: 1.1;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
         .cup-footer {
-          font-size: 7.5pt;
-          color: #6B7280;
-          border-top: 1px dotted #D1D5DB;
-          padding-top: 1mm;
+          font-size: 4.8pt;
+          color: #4B5563;
+          border-top: 0.2mm dotted #9CA3AF;
+          padding-top: 0.4mm;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .qr-col {
+          width: 15.8mm;
+          flex-shrink: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+        }
+        .qr-svg {
+          width: 14.8mm;
+          height: 14.8mm;
+          display: block;
+        }
+        .qr-brand {
+          font-size: 4.4pt;
+          font-weight: 800;
+          line-height: 1.1;
+          margin-top: 0.4mm;
+        }
+        .qr-code {
+          font-size: 4.1pt;
+          font-family: monospace;
+          font-weight: 700;
+          line-height: 1.1;
+          word-break: break-all;
+        }
+        .qr-col.no-qr {
+          border: 0.25mm solid #000000;
+          border-radius: 0.8mm;
+          padding: 0.8mm;
+        }
+        .no-qr-title {
+          font-size: 5.2pt;
+          font-weight: 900;
+          margin-bottom: 0.6mm;
+        }
+        .no-qr-sub {
+          font-size: 4.6pt;
+          line-height: 1.15;
+          color: #374151;
+        }
+        @media screen {
+          body {
+            background: #E5E7EB;
+            padding: 8mm;
+            display: flex;
+            flex-direction: column;
+            gap: 4mm;
+            align-items: center;
+          }
+          .cup-sticker {
+            background: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+          }
         }
       </style>
     </head>

@@ -10,6 +10,13 @@ interface QRToken {
   code: string;
   drink_value: number;
   status: 'ACTIVE' | 'USED' | 'EXPIRED';
+  order_code?: string | null;
+  cup_index?: number | null;
+  total_cups?: number | null;
+  product_name?: string | null;
+  size_label?: string | null;
+  options_summary?: string | null;
+  cashback_awarded?: number | null;
   scanned_by?: string | null;
   scanned_at?: string | null;
   expires_at: string;
@@ -531,7 +538,7 @@ export default function QRPanel({ initialSubTab = 'generator' }: QRPanelProps) {
               </svg>
               <input
                 type="text"
-                placeholder="Tìm theo mã tem QR..."
+                placeholder="Tìm mã QR, mã đơn #POS, tên món, SĐT hoặc tên khách..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className={styles.searchInput}
@@ -586,12 +593,12 @@ export default function QRPanel({ initialSubTab = 'generator' }: QRPanelProps) {
                         title="Chọn tất cả"
                       />
                     </th>
-                    <th>Mã tem QR</th>
-                    <th>Mệnh giá ly</th>
-                    <th>Trạng thái</th>
-                    <th>Người quét nhận điểm</th>
-                    <th>Thời gian quét</th>
-                    <th>Hạn dùng</th>
+                    <th>Mã Tem QR &amp; Link</th>
+                    <th>Đơn hàng &amp; Ly Bar</th>
+                    <th>Mệnh giá / Điểm tích</th>
+                    <th>Trạng thái (1 lần)</th>
+                    <th>Tài khoản đã quét (1–1)</th>
+                    <th>Thời gian quét / Hạn 72h</th>
                     <th style={{ textAlign: 'right' }}>Thao tác</th>
                   </tr>
                 </thead>
@@ -609,9 +616,34 @@ export default function QRPanel({ initialSubTab = 'generator' }: QRPanelProps) {
                         </td>
                         <td>
                           <code style={{ fontWeight: 700, color: 'var(--ink)' }}>{t.code}</code>
+                          <div style={{ fontSize: '0.7rem', color: 'var(--ink-muted)', marginTop: 2 }}>
+                            ulabbrew.com/scan?{t.code}
+                          </div>
+                        </td>
+                        <td>
+                          {t.order_code ? (
+                            <div>
+                              <div style={{ fontWeight: 700, color: 'var(--sb-house)', fontSize: '0.82rem' }}>
+                                #{t.order_code}
+                                {t.cup_index && t.total_cups ? ` · Ly ${t.cup_index}/${t.total_cups}` : ''}
+                              </div>
+                              {t.product_name && (
+                                <div style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)' }}>
+                                  {t.product_name} {t.size_label ? `(${t.size_label})` : ''}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <span style={{ color: 'var(--ink-muted)', fontSize: '0.78rem' }}>Tem phát hành lẻ</span>
+                          )}
                         </td>
                         <td>
                           <strong>{formatVND(t.drink_value)}</strong>
+                          {t.cashback_awarded ? (
+                            <div style={{ fontSize: '0.74rem', color: '#15803d', fontWeight: 600 }}>
+                              +{formatVND(t.cashback_awarded)}
+                            </div>
+                          ) : null}
                         </td>
                         <td>
                           <span className={
@@ -621,24 +653,28 @@ export default function QRPanel({ initialSubTab = 'generator' }: QRPanelProps) {
                               ? styles.statusUsed
                               : styles.statusExpired
                           }>
-                            {t.status === 'ACTIVE' ? '● Chưa quét' : t.status === 'USED' ? '✓ Đã quét' : '✕ Hết hạn'}
+                            {t.status === 'ACTIVE' ? '● Chưa quét' : t.status === 'USED' ? '✓ Đã quét (1/1)' : '✕ Hết hạn'}
                           </span>
                         </td>
                         <td>
                           {t.scanner ? (
                             <div>
-                              <div style={{ fontWeight: 600 }}>{t.scanner.full_name}</div>
-                              <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>{t.scanner.phone}</div>
+                              <div style={{ fontWeight: 600 }}>{t.scanner.full_name || 'Khách hàng'}</div>
+                              <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
+                                {[t.scanner.phone, t.scanner.email].filter(Boolean).join(' · ')}
+                              </div>
                             </div>
                           ) : (
-                            <span style={{ color: 'var(--ink-muted)', fontSize: '0.8rem' }}>Chưa ai quét</span>
+                            <span style={{ color: 'var(--ink-muted)', fontSize: '0.8rem' }}>Chưa gắn tài khoản</span>
                           )}
                         </td>
-                        <td style={{ fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
-                          {t.scanned_at ? new Date(t.scanned_at).toLocaleString('vi-VN') : '—'}
-                        </td>
-                        <td style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-                          {new Date(t.expires_at).toLocaleString('vi-VN')}
+                        <td style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)' }}>
+                          <div>
+                            {t.scanned_at ? `Quét: ${new Date(t.scanned_at).toLocaleString('vi-VN')}` : 'Chưa quét'}
+                          </div>
+                          <div style={{ color: 'var(--ink-muted)' }}>
+                            Hạn: {new Date(t.expires_at).toLocaleString('vi-VN')}
+                          </div>
                         </td>
                         <td style={{ textAlign: 'right' }}>
                           <button

@@ -25,6 +25,19 @@ interface Customer {
   created_at: string;
   tier?: Tier;
   transactions?: PointTransaction[];
+  scanned_qr_tokens?: {
+    code: string;
+    drink_value: number;
+    status: string;
+    order_code?: string | null;
+    cup_index?: number | null;
+    total_cups?: number | null;
+    product_name?: string | null;
+    size_label?: string | null;
+    cashback_awarded?: number | null;
+    scanned_at?: string | null;
+    scan_url?: string;
+  }[];
 }
 
 interface PointTransaction {
@@ -824,6 +837,54 @@ export default function CustomersPanel({
                           }}
                         >
                           {tx.amount > 0 ? `+${formatVND(tx.amount)}` : formatVND(tx.amount)}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Single-use cup QR codes linked directly to this account */}
+                <h4 style={{ fontSize: '0.875rem', textTransform: 'uppercase', color: 'var(--ink-muted)', margin: '18px 0 8px' }}>
+                  Lịch sử Tem QR đã quét ({detailCustomer.scanned_qr_tokens?.length || 0})
+                </h4>
+                <div style={{ maxHeight: '220px', overflowY: 'auto' }}>
+                  {(!detailCustomer.scanned_qr_tokens || detailCustomer.scanned_qr_tokens.length === 0) ? (
+                    <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', padding: '8px 0' }}>
+                      Tài khoản này chưa quét tem QR ly nào.
+                    </div>
+                  ) : (
+                    detailCustomer.scanned_qr_tokens.map((qr) => (
+                      <div
+                        key={qr.code}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          padding: '8px 0',
+                          borderBottom: '1px solid var(--border-light)',
+                          fontSize: '0.8rem',
+                          gap: 8,
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontWeight: 700, color: 'var(--ink)', fontFamily: 'monospace' }}>
+                            {qr.code}
+                            {qr.order_code ? ` · #${qr.order_code}` : ''}
+                            {qr.cup_index && qr.total_cups ? ` (Ly ${qr.cup_index}/${qr.total_cups})` : ''}
+                          </div>
+                          <div style={{ color: 'var(--ink-muted)', fontSize: '0.73rem' }}>
+                            {qr.product_name ? `${qr.product_name}${qr.size_label ? ` (${qr.size_label})` : ''} · ` : ''}
+                            {qr.scanned_at ? new Date(qr.scanned_at).toLocaleString('vi-VN') : '—'}
+                          </div>
+                        </div>
+                        <div style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          <div style={{ fontWeight: 700, color: '#006241' }}>
+                            {formatVND(qr.drink_value || 0)}
+                          </div>
+                          {qr.cashback_awarded ? (
+                            <div style={{ fontSize: '0.72rem', color: '#15803d' }}>
+                              +{formatVND(qr.cashback_awarded)}
+                            </div>
+                          ) : null}
                         </div>
                       </div>
                     ))

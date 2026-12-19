@@ -441,7 +441,11 @@
   background: #be123c;
 }
 
-/* Print CSS */
+/* Print CSS — 50mm x 30mm Thermal Cup Sticker */
+@page {
+  size: 50mm 30mm;
+  margin: 0;
+}
 @media print {
   body * {
     visibility: hidden;
@@ -453,7 +457,13 @@
     position: absolute;
     left: 0;
     top: 0;
-    width: 100%;
+    width: 50mm;
+  }
+  .stickerLabel {
+    width: 50mm !important;
+    height: 30mm !important;
+    page-break-after: always;
+    break-after: page;
   }
   .noPrint {
     display: none !important;

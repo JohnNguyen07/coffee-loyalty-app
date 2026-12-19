@@ -161,8 +161,7 @@ export default function POSPanel() {
   const [isRegisteringCustomer, setIsRegisteringCustomer] = useState<boolean>(false);
 
   const buildScanUrl = (qrCode: string) => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
-    return `${origin}/scan?code=${encodeURIComponent(qrCode)}`;
+    return `https://ulabbrew.com/scan?${encodeURIComponent(qrCode.trim())}`;
   };
 
   // Hydrate Held Carts safely after mount
@@ -917,7 +916,7 @@ export default function POSPanel() {
       } else {
         setLinkedCustomer(null);
         setPointsToUse(0);
-        setCustomerLookupMsg('✨ SĐT mới: Hệ thống sẽ tự động tạo ví & tích điểm hoàn 3% ngay khi thanh toán!');
+        setCustomerLookupMsg('✨ SĐT mới: Dùng ghi tên khách · Tích điểm mới bằng cách quét QR trên tem ly 50×30mm.');
       }
     } catch {
       setCustomerLookupMsg('Không thể tra cứu SĐT lúc này.');
@@ -2812,44 +2811,61 @@ export default function POSPanel() {
                     ) : null}
                   </div>
                   <div className={styles.sheetQrSection}>
-                    <span>Ủ LAB Rewards® — Tích Điểm Bằng SĐT Tại Quầy</span>
+                    <span>Ủ LAB Rewards® — Quét Tem Ly 50×30mm Để Tích Điểm</span>
                     <small style={{ color: '#475569', display: 'block', marginTop: 4 }}>
-                      Đọc SĐT tại quầy để tích điểm 3%–10% theo hạng thẻ và trừ tiền trực tiếp tại quầy (Đơn trừ tiền không tích điểm mới).
+                      SĐT tại quầy dùng ghi tên / trừ điểm ví. Mỗi ly có 1 mã QR riêng (ulabbrew.com/scan?…) chỉ quét 1 lần trong 72h cho 1 tài khoản (đơn trừ ví không tích mới).
                     </small>
                   </div>
                 </div>
               ) : (
                 <div className={styles.baristaTicketsPreviewList}>
                   {(() => {
-                    const totalCups = completedOrder.items.reduce((s, i) => s + i.quantity, 0);
-                    let seq = 1;
-                    return completedOrder.items.flatMap((it, idx) =>
-                      Array.from({ length: it.quantity }).map((_, cupIdx) => {
-                        const currentCup = seq++;
-                        return (
-                          <div key={`${idx}-${cupIdx}`} className={styles.baristaTicketCard}>
-                            <div className={styles.baristaTicketTop}>
-                              <strong>#{completedOrder.orderCode}</strong>
-                              <span className={styles.cupCountBadge}>
-                                Ly {currentCup}/{totalCups}
-                              </span>
-                            </div>
-                            <div className={styles.baristaDrinkTitle}>
-                              <span>{it.productName}</span>
-                              <strong>Size {it.sizeLabel}</strong>
-                            </div>
-                            <div className={styles.baristaDrinkOpts}>
-                              {it.optionsSummary || '100% đường · 100% đá'}
-                            </div>
-                            {completedOrder.note && (
-                              <div className={styles.baristaOrderNote}>
-                                Ghi chú đơn: {completedOrder.note}
-                              </div>
-                            )}
+                    const cupList =
+                      completedOrder.cupQrTokens && completedOrder.cupQrTokens.length > 0
+                        ? completedOrder.cupQrTokens
+                        : (() => {
+                            const totalCups = completedOrder.items.reduce((s, i) => s + i.quantity, 0);
+                            let seq = 1;
+                            return completedOrder.items.flatMap((it) =>
+                              Array.from({ length: it.quantity }).map(() => ({
+                                code: '',
+                                cupIndex: seq++,
+                                totalCups,
+                                productName: it.productName,
+                                sizeLabel: it.sizeLabel,
+                                optionsSummary: it.optionsSummary || '100% đường · 100% đá',
+                                drinkValue: it.unitPrice,
+                                earnsPoints: false,
+                              }))
+                            );
+                          })();
+                    return cupList.map((cup) => (
+                      <div key={`cup-${cup.cupIndex}`} className={styles.baristaTicketCard}>
+                        <div className={styles.baristaTicketTop}>
+                          <strong>#{completedOrder.orderCode}</strong>
+                          <span className={styles.cupCountBadge}>
+                            Ly {cup.cupIndex}/{cup.totalCups} · 50×30mm
+                          </span>
+                        </div>
+                        <div className={styles.baristaDrinkTitle}>
+                          <span>{cup.productName}</span>
+                          <strong>Size {cup.sizeLabel}</strong>
+                        </div>
+                        <div className={styles.baristaDrinkOpts}>
+                          {cup.optionsSummary || '100% đường · 100% đá'}
+                        </div>
+                        {completedOrder.note && (
+                          <div className={styles.baristaOrderNote}>
+                            Ghi chú đơn: {completedOrder.note}
                           </div>
-                        );
-                      })
-                    );
+                        )}
+                        <div style={{ fontSize: '0.75rem', marginTop: 6, color: cup.code ? '#006241' : '#64748b', fontWeight: 600 }}>
+                          {cup.code
+                            ? `QR: ulabbrew.com/scan?${cup.code} (1 lần · 72h)`
+                            : 'Đơn đã dùng điểm ví — Không tạo QR tích điểm mới'}
+                        </div>
+                      </div>
+                    ));
                   })()}
                 </div>
               )}
@@ -2861,7 +2877,7 @@ export default function POSPanel() {
                 className={styles.printActionBtn}
                 onClick={() => handlePrintBaristaTicket(completedOrder)}
               >
-                🖨️ In Phiếu Pha Chế
+                🖨️ In Tem Ly 50×30mm
               </button>
               <button
                 type="button"

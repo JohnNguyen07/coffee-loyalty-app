@@ -16,9 +16,11 @@ import { getBusinessProfile, listLocationsForUser } from '@/lib/rbac/repository'
 import { getActiveShiftSession } from '@/lib/revenue/repository';
 import {
   ADDON_OPTIONS,
+  CUP_QR_EXPIRY_HOURS,
   DEFAULT_LOCATION_ID,
   ICE_OPTIONS,
   SWEETNESS_OPTIONS,
+  allocateOrderCupStickers,
   calculatePosOrderTotals,
   extractPosOrderMetadata,
   formatItemOptionsSummary,
@@ -30,6 +32,7 @@ import {
   validateMenuProductInput,
   validatePosOrderCancel,
   validateShippingFeeInput,
+  type CupQrTokenMeta,
   type DiscountType,
   type FulfillmentStatus,
   type NormalizedPosOrderItem,
@@ -95,6 +98,7 @@ export interface PosOrderRecord {
   cancelReason?: string;
   cancelledBy?: string;
   qrTokenCode?: string;
+  cupQrTokens?: CupQrTokenMeta[];
   pointsEarned?: number;
   memberPointBalance?: number;
   createdAt: string;
@@ -1199,7 +1203,8 @@ function mapOrderRowToPosRecord(row: Record<string, unknown>, qrTokenCode?: stri
     note: meta.userNote || '',
     cancelReason: meta.cancelReason,
     cancelledBy: meta.cancelledBy,
-    qrTokenCode,
+    qrTokenCode: qrTokenCode || meta.qrTokenCode,
+    cupQrTokens: meta.cupQrTokens,
     pointsEarned: meta.pointsEarned,
     memberPointBalance: meta.memberPointBalance,
     createdAt: typeof row.created_at === 'string' ? row.created_at : new Date().toISOString(),
@@ -1413,6 +1418,22 @@ export async function createPosOrder(
   const linkedOrderId = payload.linkedOrderId?.trim() || undefined;
   const linkedOrderCode = payload.linkedOrderCode?.trim() || undefined;
 
+  // Allocate 1 sticker per cup with single-use QR (ulabbrew.com/scan?<CODE>)
+  // Orders redeeming wallet points (pointsUsed > 0) print barista labels only (no cashback QR).
+  const cupQrTokens = allocateOrderCupStickers({
+    items: totals.items.map((it) => ({
+      productName: it.productName,
+      sizeLabel: it.sizeLabel,
+      quantity: it.quantity,
+      unitPrice: it.unitPrice,
+      optionsSummary: formatItemOptionsSummary(it.options, it.itemNote),
+    })),
+    subtotal: totals.subtotal,
+    discountAmount: totals.discountAmount,
+    pointsUsed: totals.pointsUsed,
+  });
+  const firstEarningQrCode = cupQrTokens.find((c) => c.earnsPoints && c.code)?.code || undefined;
+
   const fallbackNote = serializePosFallbackNote({
     channel: 'POS',
     orderType: payload.orderType || 'TAKEAWAY',
@@ -1431,6 +1452,8 @@ export async function createPosOrder(
     customerName,
     customerPhone: cleanPhone,
     cashierName: staff.fullName,
+    qrTokenCode: firstEarningQrCode,
+    cupQrTokens,
     userNote: payload.note?.trim() || '',
   });
 
@@ -1560,8 +1583,10 @@ export async function createPosOrder(
     insertedItems = (fallbackItems as Record<string, unknown>[] | null) || (baseItemsPayload as Record<string, unknown>[]);
   }
 
-  // 7. Deduct member points if used & Automatically credit cashback points when member phone is provided
-  let pointsEarned = 0;
+  // 7. Deduct member wallet points ONLY if pointsUsed > 0.
+  //    New cashback points are NOT auto-credited via phone at POS checkout;
+  //    customers earn points strictly by scanning each cup's 50x30mm single-use QR sticker.
+  const pointsEarned = 0;
   let finalMemberBalance = memberProfile ? Number(memberProfile.point_balance) || 0 : undefined;
 
   if (memberProfile && totals.pointsUsed > 0) {
@@ -1582,96 +1607,56 @@ export async function createPosOrder(
       amount: -totals.pointsUsed,
       balance_after: finalMemberBalance,
       reference_id: String(insertedOrder!.order_code),
-      description: `Trừ điểm tại quầy POS cho đơn ${insertedOrder!.order_code} (Đơn trừ tiền không tích điểm mới)`,
+      description: `Trừ điểm tại quầy POS cho đơn ${insertedOrder!.order_code} (Đơn trừ ví không tích điểm mới)`,
     });
   }
 
-  // 7b. Auto-credit cashback points directly to customer wallet when phone is entered at POS
-  // Rule: Orders that redeem points/balance from the account (totals.pointsUsed > 0) do NOT earn cashback!
-  if (memberProfile && totals.totalDue > 0 && totals.pointsUsed === 0) {
-    const tierRate = resolveTierCashbackRate(
-      memberProfile.tier?.code,
-      Number(memberProfile.tier?.cashback_rate)
-    );
-    const cashbackEarned = Math.floor((totals.totalDue * tierRate) / 100);
-    const newSpending = (Number(memberProfile.total_spending) || 0) + totals.totalDue;
-    let newBalance = (finalMemberBalance || 0) + cashbackEarned;
+  // 8. Persist single-use cup QR tokens (72h expiry) into `qr_tokens`
+  //    Try extended migration 0014 columns first; fall back cleanly to 8 base columns.
+  const qrTokenCode: string | undefined = firstEarningQrCode;
+  const createdOrderId = String(insertedOrder!.id);
+  const createdOrderCode = String(insertedOrder!.order_code);
+  const earningCups = cupQrTokens.filter((c) => c.earnsPoints && c.code);
+  if (earningCups.length > 0) {
+    const expiresAtIso = new Date(now.getTime() + CUP_QR_EXPIRY_HOURS * 3600 * 1000).toISOString();
+    const isUuid = (v?: string | null) =>
+      typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+    const createdBy = isUuid(staff.dbUserId) ? staff.dbUserId : null;
 
-    let newTierId = memberProfile.current_tier_id;
-    let newTierName = memberProfile.tier?.name || 'Member';
-    let tierBonus = 0;
-    const tierFlagUpdates: Record<string, boolean> = {};
+    const extRows = earningCups.map((cup) => ({
+      code: cup.code,
+      drink_value: cup.drinkValue,
+      status: 'ACTIVE',
+      created_by: createdBy,
+      expires_at: expiresAtIso,
+      order_id: isUuid(createdOrderId) ? createdOrderId : null,
+      order_code: createdOrderCode,
+      cup_index: cup.cupIndex,
+      total_cups: cup.totalCups,
+      product_name: cup.productName,
+      size_label: cup.sizeLabel,
+      options_summary: cup.optionsSummary,
+      business_id: isUuid(staff.businessId) ? staff.businessId : null,
+      location_id: isUuid(staff.locationId) ? staff.locationId : null,
+    }));
 
-    const { data: allTiers } = await adminClient
-      .from('tiers')
-      .select('id, code, name, min_spending')
-      .order('min_spending', { ascending: false });
-
-    if (allTiers && allTiers.length > 0) {
-      for (const t of allTiers) {
-        if (newSpending >= Number(t.min_spending)) {
-          if (t.id !== memberProfile.current_tier_id) {
-            newTierId = t.id;
-            newTierName = t.name;
-            if (t.code === 'SILVER' && !memberProfile.upgraded_to_silver) {
-              tierBonus = 100000;
-              tierFlagUpdates.upgraded_to_silver = true;
-            } else if (t.code === 'GOLD' && !memberProfile.upgraded_to_gold) {
-              tierBonus = 200000;
-              tierFlagUpdates.upgraded_to_gold = true;
-            } else if (t.code === 'DIAMOND' && !memberProfile.upgraded_to_diamond) {
-              tierBonus = 45000;
-              tierFlagUpdates.upgraded_to_diamond = true;
-            }
-            newBalance += tierBonus;
-          }
-          break;
-        }
+    const { error: qrExtErr } = await adminClient.from('qr_tokens').insert(extRows);
+    if (qrExtErr) {
+      const baseRows = earningCups.map((cup) => ({
+        code: cup.code,
+        drink_value: cup.drinkValue,
+        status: 'ACTIVE',
+        created_by: createdBy,
+        expires_at: expiresAtIso,
+      }));
+      const { error: qrBaseErr } = await adminClient.from('qr_tokens').insert(baseRows);
+      if (qrBaseErr) {
+        console.warn('Cup QR tokens insert warning:', qrBaseErr);
       }
     }
-
-    if (cashbackEarned > 0) {
-      await adminClient.from('point_transactions').insert({
-        user_id: memberProfile.id,
-        type: 'CASHBACK',
-        amount: cashbackEarned,
-        balance_after: newBalance - tierBonus,
-        reference_id: String(insertedOrder!.order_code),
-        description: `Tích điểm tại quầy (${tierRate}% hạng ${memberProfile.tier?.name || 'Member'}) qua SĐT cho đơn ${insertedOrder!.order_code}`,
-      });
-    }
-
-    if (tierBonus > 0) {
-      await adminClient.from('point_transactions').insert({
-        user_id: memberProfile.id,
-        type: 'TIER_UP_BONUS',
-        amount: tierBonus,
-        balance_after: newBalance,
-        reference_id: newTierName,
-        description: `Thưởng thăng hạng ${newTierName} ✨`,
-      });
-    }
-
-    await adminClient
-      .from('users')
-      .update({
-        point_balance: newBalance,
-        total_spending: newSpending,
-        ...(newTierId ? { current_tier_id: newTierId } : {}),
-        ...tierFlagUpdates,
-        updated_at: now.toISOString(),
-      })
-      .eq('id', memberProfile.id);
-
-    pointsEarned = cashbackEarned + tierBonus;
-    finalMemberBalance = newBalance;
   }
 
-  // 8. QR Sticker generation retired — Phone-based loyalty is now handled directly above.
-  const qrTokenCode: string | undefined = undefined;
-
   // 8b. Persist fulfillment status in resilient store & complete linked Web order if applicable
-  const createdOrderId = String(insertedOrder!.id);
   const storeAfterCreate = readPosStore();
   storeAfterCreate.orderFulfillment[createdOrderId] = {
     fulfillmentStatus: 'COMPLETED',
@@ -1824,6 +1809,7 @@ export async function createPosOrder(
     qrTokenCode
   );
   record.shippingFee = shippingFee;
+  record.cupQrTokens = cupQrTokens;
   if (pointsEarned > 0) {
     record.pointsEarned = pointsEarned;
   }
@@ -2138,21 +2124,27 @@ export async function cancelPosOrder(params: {
   const orderCodeStr = String(existingRow.order_code);
   const orderTotalDue = Number(existingRow.total_due) || 0;
 
-  // Expire any active QR token linked to this cancelled order so it cannot be scanned later
-  if (prevMeta.qrTokenCode) {
+  // Expire all active cup QR tokens linked to this cancelled order so they cannot be scanned later
+  const linkedCupCodes = Array.from(
+    new Set([
+      ...(prevMeta.qrTokenCode ? [prevMeta.qrTokenCode] : []),
+      ...((prevMeta.cupQrTokens || []).map((c) => c.code).filter(Boolean)),
+    ])
+  );
+  if (linkedCupCodes.length > 0) {
     try {
       await adminClient
         .from('qr_tokens')
         .update({ status: 'EXPIRED' })
-        .eq('code', prevMeta.qrTokenCode)
+        .in('code', linkedCupCodes)
         .eq('status', 'ACTIVE');
     } catch {
       // Ignore if qr_tokens update fails
     }
   }
 
-  // Look up any CASHBACK transactions earned from this order (via auto-phone POS credit or scanned QR token)
-  const refCandidates = [orderCodeStr, ...(prevMeta.qrTokenCode ? [prevMeta.qrTokenCode] : [])];
+  // Look up any CASHBACK transactions earned from this order (legacy counter credit or scanned cup QR tokens)
+  const refCandidates = [orderCodeStr, ...linkedCupCodes];
   const { data: earnedTxs } = await adminClient
     .from('point_transactions')
     .select('id, user_id, type, amount, reference_id')

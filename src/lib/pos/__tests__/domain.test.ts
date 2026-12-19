@@ -18,6 +18,9 @@ import {
   validateShippingFeeInput,
   validateMenuProductInput,
   validateHoldCartInput,
+  allocateOrderCupStickers,
+  buildCupQrScanUrl,
+  extractQrCodeFromRawInput,
 } from '../domain';
 import { buildBaristaTicketHtml, buildCustomerReceiptHtml } from '../print-templates';
 import {
@@ -896,5 +899,88 @@ describe('M01 V2 Multi-channel POS, Fulfillment, Menu & Print Extensions', () =>
     assert.equal(orderResult.totals.subtotal, 85000);
     assert.equal(orderResult.totals.totalDue, 85000);
     assert.equal(orderResult.totals.changeDue, 15000);
+  });
+
+  it('allocates per-cup 50x30mm QR tokens proportionally and suppresses QR when wallet points are redeemed', () => {
+    let seq = 0;
+    const cups = allocateOrderCupStickers({
+      items: [
+        {
+          productName: 'Matcha Latte',
+          sizeLabel: 'M',
+          quantity: 2,
+          unitPrice: 40000,
+          optionsSummary: '70% đường · Ít đá',
+        },
+        {
+          productName: 'Cold Brew Cam Sả',
+          sizeLabel: 'L',
+          quantity: 1,
+          unitPrice: 40000,
+          optionsSummary: '100% đường · 100% đá',
+        },
+      ],
+      subtotal: 120000,
+      discountAmount: 20000,
+      pointsUsed: 0,
+      codeGenerator: () => {
+        seq += 1;
+        return `ULB-TEST${String(seq).padStart(6, '0')}`;
+      },
+    });
+    assert.equal(cups.length, 3);
+    assert.equal(cups.reduce((s, c) => s + c.drinkValue, 0), 100000);
+    assert.ok(cups.every((c) => c.earnsPoints && c.code.startsWith('ULB-') && c.code.length === 14));
+
+    assert.equal(buildCupQrScanUrl('ULB-ABC1234567'), 'https://ulabbrew.com/scan?ULB-ABC1234567');
+    assert.equal(extractQrCodeFromRawInput('https://ulabbrew.com/scan?ULB-7K9M2P4XQ8'), 'ULB-7K9M2P4XQ8');
+    assert.equal(extractQrCodeFromRawInput('ulabbrew.com/scan?code=ULB-7K9M2P4XQ8'), 'ULB-7K9M2P4XQ8');
+    assert.equal(extractQrCodeFromRawInput('https://ulabbrew.com/scan?c=ULB-7K9M2P4XQ8'), 'ULB-7K9M2P4XQ8');
+    assert.equal(extractQrCodeFromRawInput('ULB-7K9M2P4XQ8'), 'ULB-7K9M2P4XQ8');
+
+    const noEarn = allocateOrderCupStickers({
+      items: [
+        {
+          productName: 'Matcha Latte',
+          sizeLabel: 'M',
+          quantity: 1,
+          unitPrice: 40000,
+          optionsSummary: '100% đường · 100% đá',
+        },
+      ],
+      subtotal: 40000,
+      discountAmount: 0,
+      pointsUsed: 5000,
+      codeGenerator: () => 'SHOULD-NOT-RUN',
+    });
+    assert.equal(noEarn.length, 1);
+    assert.equal(noEarn[0].earnsPoints, false);
+    assert.equal(noEarn[0].code, '');
+    assert.equal(noEarn[0].drinkValue, 0);
+
+    // 50x30mm HTML label includes page size and inline QR SVG
+    const html = buildBaristaTicketHtml({
+      orderCode: 'POS-261219-0001',
+      orderType: 'TAKEAWAY',
+      paymentMethod: 'CASH',
+      subtotal: 120000,
+      discountAmount: 20000,
+      discountPercent: 16.67,
+      pointsUsed: 0,
+      totalDue: 100000,
+      amountReceived: 100000,
+      changeDue: 0,
+      customerName: 'Khách lẻ',
+      customerPhone: '',
+      cashierName: 'Thu ngân',
+      note: '',
+      cupQrTokens: cups,
+      createdAt: '2026-12-19T10:00:00.000Z',
+      items: [],
+    });
+    assert.match(html, /size:\s*50mm 30mm/);
+    assert.match(html, /<svg[^>]+class="qr-svg"/);
+    assert.match(html, /ULB-TEST000001/);
+    assert.match(html, /ulabbrew\.com/);
   });
 });

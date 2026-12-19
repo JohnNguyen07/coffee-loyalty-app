@@ -597,6 +597,187 @@ export function formatItemOptionsSummary(options?: {
   return parts.join(' · ');
 }
 
+export interface CupQrTokenMeta {
+  code: string; // empty string when earnsPoints === false (e.g. pointsUsed > 0)
+  cupIndex: number;
+  totalCups: number;
+  productName: string;
+  sizeLabel: string;
+  optionsSummary: string;
+  drinkValue: number;
+  earnsPoints: boolean;
+}
+
+export const QR_SCAN_BASE_URL = 'https://ulabbrew.com/scan';
+export const CUP_QR_EXPIRY_HOURS = 72;
+
+const QR_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+/**
+ * Generate a compact, unambiguous single-use QR token code (14 chars, <= VARCHAR(32)).
+ * Example: ULB-7K9M2P4XQ8
+ */
+export function generateCupQrTokenCode(prefix = 'ULB'): string {
+  const cleanPrefix = (prefix || 'ULB').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'ULB';
+  let suffix = '';
+  for (let i = 0; i < 10; i++) {
+    const idx = Math.floor(Math.random() * QR_CODE_ALPHABET.length);
+    suffix += QR_CODE_ALPHABET[idx];
+  }
+  return `${cleanPrefix}-${suffix}`;
+}
+
+/**
+ * Build canonical scan URL encoded inside every cup QR sticker:
+ * https://ulabbrew.com/scan?<CODE>
+ */
+export function buildCupQrScanUrl(code: string): string {
+  const clean = String(code || '').trim();
+  if (!clean) return QR_SCAN_BASE_URL;
+  return `${QR_SCAN_BASE_URL}?${encodeURIComponent(clean)}`;
+}
+
+/**
+ * Extract QR token code from bare code, full URL `ulabbrew.com/scan?ULB-...`,
+ * `?code=ULB-...`, or `?c=ULB-...`.
+ */
+export function extractQrCodeFromRawInput(raw: string): string {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+
+  // Direct query string or URL
+  const looksLikeUrlOrQuery =
+    trimmed.includes('://') ||
+    trimmed.includes('/scan') ||
+    trimmed.includes('?') ||
+    trimmed.includes('code=');
+
+  if (looksLikeUrlOrQuery) {
+    try {
+      const normalized = trimmed.startsWith('http://') || trimmed.startsWith('https://')
+        ? trimmed
+        : trimmed.startsWith('?')
+          ? `https://ulabbrew.com/scan${trimmed}`
+          : `https://${trimmed.replace(/^\/+/, '')}`;
+      const parsed = new URL(normalized);
+      const explicitCode = parsed.searchParams.get('code') || parsed.searchParams.get('c');
+      if (explicitCode && explicitCode.trim()) {
+        return explicitCode.trim();
+      }
+      // Bare query format: ulabbrew.com/scan?ULB-7K9M2P4XQ8
+      for (const [k, v] of parsed.searchParams.entries()) {
+        if (k.toLowerCase() === 'phone') continue;
+        if (!v && k.trim()) {
+          return k.trim();
+        }
+      }
+      const rawSearch = parsed.search.replace(/^\?/, '').trim();
+      if (rawSearch && !rawSearch.includes('=')) {
+        return decodeURIComponent(rawSearch).trim();
+      }
+    } catch {
+      const qIdx = trimmed.indexOf('?');
+      if (qIdx !== -1) {
+        const afterQ = trimmed.slice(qIdx + 1).split('&')[0]?.trim() || '';
+        if (afterQ && !afterQ.includes('=')) {
+          return decodeURIComponent(afterQ).trim();
+        }
+        const m = afterQ.match(/^(?:code|c)=(.+)$/i);
+        if (m?.[1]) return decodeURIComponent(m[1]).trim();
+      }
+    }
+  }
+
+  return trimmed;
+}
+
+/**
+ * Expand order items into individual per-cup 50x30mm sticker records.
+ * - Any order that redeemed wallet points (`pointsUsed > 0`) MUST NOT earn cashback:
+ *   all cup labels still print barista info, with `earnsPoints: false`, `drinkValue: 0`, `code: ''`.
+ * - Otherwise distributes `netDrinkTotal = max(0, subtotal - discountAmount)` proportionally
+ *   across all cups so the sum of cup `drinkValue`s equals `netDrinkTotal`.
+ */
+export function allocateOrderCupStickers(params: {
+  items: {
+    productName: string;
+    sizeLabel: string;
+    quantity: number;
+    unitPrice: number;
+    optionsSummary: string;
+  }[];
+  subtotal: number;
+  discountAmount: number;
+  pointsUsed: number;
+  codeGenerator?: () => string;
+}): CupQrTokenMeta[] {
+  const expanded: {
+    productName: string;
+    sizeLabel: string;
+    unitPrice: number;
+    optionsSummary: string;
+  }[] = [];
+
+  for (const item of params.items) {
+    const qty = Math.max(0, Math.floor(Number(item.quantity) || 0));
+    for (let i = 0; i < qty; i++) {
+      expanded.push({
+        productName: item.productName,
+        sizeLabel: item.sizeLabel,
+        unitPrice: Math.max(0, Math.floor(Number(item.unitPrice) || 0)),
+        optionsSummary: item.optionsSummary || '100% đường · 100% đá',
+      });
+    }
+  }
+
+  const totalCups = expanded.length;
+  if (totalCups === 0) return [];
+
+  const pointsUsed = Math.max(0, Math.floor(Number(params.pointsUsed) || 0));
+  const subtotal = Math.max(0, Math.floor(Number(params.subtotal) || 0));
+  const discountAmount = Math.max(0, Math.floor(Number(params.discountAmount) || 0));
+  const netDrinkTotal = Math.max(0, subtotal - discountAmount);
+  const canEarn = pointsUsed === 0 && netDrinkTotal > 0;
+  const genCode = params.codeGenerator || (() => generateCupQrTokenCode('ULB'));
+
+  if (!canEarn) {
+    return expanded.map((cup, idx) => ({
+      code: '',
+      cupIndex: idx + 1,
+      totalCups,
+      productName: cup.productName,
+      sizeLabel: cup.sizeLabel,
+      optionsSummary: cup.optionsSummary,
+      drinkValue: 0,
+      earnsPoints: false,
+    }));
+  }
+
+  const rawValues = expanded.map((cup) =>
+    subtotal > 0 ? Math.floor((cup.unitPrice * netDrinkTotal) / subtotal) : 0
+  );
+  const allocatedSum = rawValues.reduce((sum, v) => sum + v, 0);
+  const remainder = netDrinkTotal - allocatedSum;
+  if (remainder > 0 && rawValues.length > 0) {
+    rawValues[0] += remainder;
+  }
+
+  return expanded.map((cup, idx) => {
+    const drinkValue = Math.max(0, rawValues[idx] || 0);
+    const earnsPoints = drinkValue > 0;
+    return {
+      code: earnsPoints ? genCode() : '',
+      cupIndex: idx + 1,
+      totalCups,
+      productName: cup.productName,
+      sizeLabel: cup.sizeLabel,
+      optionsSummary: cup.optionsSummary,
+      drinkValue,
+      earnsPoints,
+    };
+  });
+}
+
 export interface PosOrderMetadata {
   channel: 'POS' | 'WEB';
   orderType: OrderType;
@@ -620,6 +801,7 @@ export interface PosOrderMetadata {
   cancelReason?: string;
   cancelledBy?: string;
   qrTokenCode?: string;
+  cupQrTokens?: CupQrTokenMeta[];
   userNote?: string;
 }
 
@@ -959,6 +1141,7 @@ export function extractPosOrderMetadata(orderRow: Record<string, unknown>): PosO
     cancelReason: (orderRow.cancel_reason as string | undefined) || parsedMeta.cancelReason || undefined,
     cancelledBy: parsedMeta.cancelledBy || undefined,
     qrTokenCode: parsedMeta.qrTokenCode || undefined,
+    cupQrTokens: Array.isArray(parsedMeta.cupQrTokens) ? parsedMeta.cupQrTokens : undefined,
     userNote: cleanUserNote || parsedMeta.userNote || '',
   };
 }

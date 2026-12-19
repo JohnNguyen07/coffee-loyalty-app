@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import styles from './page.module.css';
 import { formatVND } from '@/data/menu';
+import { extractQrCodeFromRawInput } from '@/lib/pos/domain';
 import { useAuth } from '@/hooks/useAuth';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { useI18n } from '@/lib/i18n/translations';
@@ -46,7 +47,18 @@ function parseDrinkPriceFromCode(qrCode: string): number {
 function ScanContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const initialCode = searchParams.get('code')?.trim() || '';
+  const initialCode = useMemo(() => {
+    const explicit = searchParams.get('code')?.trim() || searchParams.get('c')?.trim() || '';
+    if (explicit) return extractQrCodeFromRawInput(explicit);
+    // Support bare query format: ulabbrew.com/scan?ULB-7K9M2P4XQ8
+    for (const [k, v] of searchParams.entries()) {
+      if (k.toLowerCase() === 'phone') continue;
+      if (!v && k.trim()) {
+        return extractQrCodeFromRawInput(k.trim());
+      }
+    }
+    return '';
+  }, [searchParams]);
   const initialPhone = searchParams.get('phone')?.trim() || '';
 
   const { profile, earnPoints, refreshProfile } = useAuth();
@@ -111,14 +123,15 @@ function ScanContent() {
           return;
         } else {
           const errData = await res.json().catch(() => null);
-          if (errData?.error) {
-            setStatus('error');
-            setMessage(errData.error);
-            return;
-          }
+          setStatus('error');
+          setMessage(errData?.error || 'Không thể tích điểm cho mã QR này.');
+          return;
         }
       } catch (err) {
-        console.warn('Scan API network error, falling back to local simulation:', err);
+        console.warn('Scan API network error:', err);
+        setStatus('error');
+        setMessage('Lỗi kết nối máy chủ khi kiểm tra mã QR. Vui lòng thử lại.');
+        return;
       }
     }
 
@@ -176,7 +189,9 @@ function ScanContent() {
           return;
         }
       } catch {
-        // Fallback to local simulation
+        setStatus('error');
+        setMessage('Lỗi kết nối máy chủ khi tra cứu số điện thoại. Vui lòng thử lại.');
+        return;
       }
     }
 
@@ -224,19 +239,11 @@ function ScanContent() {
     const raw = manualInputCode.trim();
     if (!raw) return;
 
-    // Extract ?code= if user pasted a full link
-    let extractedCode = raw;
-    try {
-      if (raw.includes('code=')) {
-        const parsedUrl = new URL(raw.startsWith('http') ? raw : `https://ulab.vn/${raw}`);
-        extractedCode = parsedUrl.searchParams.get('code') || raw;
-      }
-    } catch {
-      // keep raw
-    }
+    const extractedCode = extractQrCodeFromRawInput(raw);
+    if (!extractedCode) return;
 
     setCode(extractedCode);
-    router.replace(`/scan?code=${encodeURIComponent(extractedCode)}`);
+    router.replace(`/scan?${encodeURIComponent(extractedCode)}`);
     if (profile) {
       processCode(extractedCode, profile.id, profile.phone || undefined);
     } else {
