@@ -74,7 +74,7 @@ export interface PosOrderRecord {
   orderCode: string;
   status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
   fulfillmentStatus: FulfillmentStatus;
-  channel: 'POS' | 'WEB';
+  channel: 'POS' | 'WEB' | 'GRAB';
   orderType: OrderType;
   paymentMethod: PaymentMethod;
   paymentStatus: 'PAID' | 'UNPAID' | 'REFUNDED';

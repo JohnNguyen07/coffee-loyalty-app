@@ -33,7 +33,7 @@ export default function RevenuePanel() {
   const [preset, setPreset] = useState<DateRangePreset>('ALL_TIME');
   const [customFrom, setCustomFrom] = useState<string>('');
   const [customTo, setCustomTo] = useState<string>('');
-  const [channelFilter, setChannelFilter] = useState<'ALL' | 'POS' | 'WEB'>('ALL');
+  const [channelFilter, setChannelFilter] = useState<'ALL' | 'POS' | 'WEB' | 'GRAB'>('ALL');
 
   // Report data from server
   const [loading, setLoading] = useState<boolean>(true);
@@ -478,13 +478,14 @@ export default function RevenuePanel() {
           {/* Channel Filter */}
           <select
             value={channelFilter}
-            onChange={(e) => setChannelFilter(e.target.value as 'ALL' | 'POS' | 'WEB')}
+            onChange={(e) => setChannelFilter(e.target.value as 'ALL' | 'POS' | 'WEB' | 'GRAB')}
             className={styles.channelSelect}
             aria-label="Kênh bán hàng"
           >
             <option value="ALL">Tất cả kênh</option>
             <option value="POS">🛒 POS Quầy</option>
             <option value="WEB">🌐 Đặt Web</option>
+            <option value="GRAB">🛵 GrabFood (Thực nhận)</option>
           </select>
 
           <button

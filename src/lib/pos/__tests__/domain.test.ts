@@ -982,5 +982,44 @@ describe('M01 V2 Multi-channel POS, Fulfillment, Menu & Print Extensions', () =>
     assert.match(html, /<svg[^>]+class="qr-svg"/);
     assert.match(html, /ULB-TEST000001/);
     assert.match(html, /ulabbrew\.com/);
+
+    // GrabFood 50x30mm sticker uses GRAB header + static Web QR without loyalty token
+    const grabHtml = buildBaristaTicketHtml({
+      orderCode: 'GRB-261218-0001',
+      channel: 'GRAB',
+      orderType: 'GRABFOOD',
+      grabShortOrderId: 'GF-027',
+      paymentMethod: 'BANK_TRANSFER',
+      subtotal: 0,
+      discountAmount: 0,
+      discountPercent: 0,
+      pointsUsed: 0,
+      totalDue: 0,
+      amountReceived: 0,
+      changeDue: 0,
+      customerName: 'GrabFood #GF-027',
+      customerPhone: '',
+      cashierName: 'Thu ngân',
+      note: '',
+      cupQrTokens: [
+        {
+          code: '',
+          cupIndex: 1,
+          totalCups: 1,
+          productName: 'Cold Brew Cam Sả',
+          sizeLabel: 'M',
+          optionsSummary: '70% đường · Ít đá',
+          drinkValue: 0,
+          earnsPoints: false,
+        },
+      ],
+      createdAt: '2026-12-18T02:10:00.000Z',
+      items: [],
+    });
+    assert.match(grabHtml, /GRAB #GF-027/);
+    assert.match(grabHtml, /GRABFOOD/);
+    assert.match(grabHtml, /<svg[^>]+class="qr-svg"/);
+    assert.match(grabHtml, /Đặt trực tiếp/);
+    assert.doesNotMatch(grabHtml, /ULB-/);
   });
 });

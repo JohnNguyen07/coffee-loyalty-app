@@ -563,4 +563,79 @@ describe('M02 Revenue & Cash Reconciliation Domain Logic', () => {
     assert.equal(summary.orderRevenue.addonRevenue, 35000);
     assert.equal(summary.orderRevenue.netRevenue, 115000);
   });
+
+  it('isolates GrabFood bank settlements from physical counter drawer and skips unsettled GRB counter tickets', () => {
+    const orders: RawOrderForRevenue[] = [
+      {
+        id: 'pos-1',
+        order_code: 'POS-261218-0001',
+        status: 'CONFIRMED',
+        channel: 'POS',
+        subtotal: 40000,
+        discount_amount: 0,
+        points_used: 0,
+        total_due: 40000,
+        payment_method: 'CASH',
+        created_at: '2026-12-18T02:00:00Z',
+        items: [{ product_name: 'Matcha Latte', size: 'M', quantity: 1, subtotal: 40000 }],
+      },
+      {
+        // Counter ticket only printed 50x30mm Grab sticker & deducted inventory
+        id: 'grb-ticket',
+        order_code: 'GRB-261218-0001',
+        status: 'CONFIRMED',
+        channel: 'GRAB',
+        subtotal: 0,
+        discount_amount: 0,
+        points_used: 0,
+        total_due: 0,
+        payment_method: 'BANK_TRANSFER',
+        created_at: '2026-12-18T02:10:00Z',
+        items: [{ product_name: 'Cold Brew Cam Sả', size: 'M', quantity: 1, subtotal: 0 }],
+      },
+      {
+        // Settled Grab CSV payment GF-027 (Amount 42,000, Total 23,565)
+        id: 'gfs-1',
+        order_code: 'GFS-261218-027A1',
+        status: 'CONFIRMED',
+        channel: 'GRAB',
+        subtotal: 42000,
+        discount_amount: 18435,
+        points_used: 0,
+        total_due: 23565,
+        payment_method: 'BANK_TRANSFER',
+        created_at: '2026-12-18T02:12:00Z',
+      },
+    ];
+
+    const summary = calculateRevenueSummary(orders, { openingCash: 500000 });
+    assert.equal(summary.metrics.orderCount, 2); // POS + settled Grab (unsettled GRB ticket excluded)
+    assert.equal(summary.orderRevenue.netRevenue, 63565); // 40,000 + 23,565
+    assert.equal(summary.metrics.totalMoneyCollected, 63565);
+    assert.equal(summary.collection.cashCollected, 40000);
+    assert.equal(summary.collection.bankTransferCollected, 23565);
+    assert.equal(summary.cashReconciliation.cashSales, 40000);
+    assert.equal(summary.cashReconciliation.expectedCash, 540000); // 500k + 40k (Grab NOT in cash drawer)
+
+    const grabCh = summary.channelBreakdown.find((c) => c.channel === 'GRAB')!;
+    assert.equal(grabCh.orderCount, 1);
+    assert.equal(grabCh.netRevenue, 23565);
+
+    // Unsettled GRB ticket still counts cup quantity in Best Sellers
+    const best = calculateBestSellers(orders);
+    assert.ok(best.some((b) => b.productName === 'Cold Brew Cam Sả' && b.quantitySold === 1));
+
+    // GRAB_ADS is validated as a cashbook category
+    const adTx = validateCashTransactionInput({
+      type: 'PAYMENT',
+      category: 'GRAB_ADS',
+      amount: 16200,
+      paymentMethod: 'BANK_TRANSFER',
+      recipientPayer: 'GrabFood Ads / Chiến dịch',
+      notes: 'Thúc Đẩy Doanh Số Cơ Bản #TTH - 2026-12-18',
+    });
+    assert.equal(adTx.category, 'GRAB_ADS');
+    assert.equal(adTx.paymentMethod, 'BANK_TRANSFER');
+    assert.equal(adTx.amount, 16200);
+  });
 });

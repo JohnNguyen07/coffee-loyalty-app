@@ -36,8 +36,8 @@ export interface DemoOrder {
   total_due: number;
   status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
   fulfillment_status: FulfillmentStatus;
-  channel: 'POS' | 'WEB';
-  order_type: 'TAKEAWAY' | 'DINE_IN' | 'DELIVERY';
+  channel: 'POS' | 'WEB' | 'GRAB';
+  order_type: 'TAKEAWAY' | 'DINE_IN' | 'DELIVERY' | 'GRABFOOD';
   payment_method?: string;
   payment_status?: string;
   note: string | null;
@@ -182,8 +182,8 @@ export default function OrdersPanel() {
               }
             }
 
-            let orderType: 'DELIVERY' | 'TAKEAWAY' | 'DINE_IN' = meta.orderType || 'TAKEAWAY';
-            if (!isPos) {
+            let orderType: 'DELIVERY' | 'TAKEAWAY' | 'DINE_IN' | 'GRABFOOD' = meta.orderType || 'TAKEAWAY';
+            if (!isPos && meta.channel !== 'GRAB') {
               if (rawNote.includes('Giao tới nhà') || rawNote.includes('DELIVERY')) {
                 orderType = 'DELIVERY';
               } else {
@@ -192,7 +192,8 @@ export default function OrdersPanel() {
             }
 
             const orderStatus = (o.status as DemoOrder['status']) || 'PENDING';
-            const channel: 'POS' | 'WEB' = isPos ? 'POS' : 'WEB';
+            const channel: 'POS' | 'WEB' | 'GRAB' =
+              meta.channel === 'GRAB' ? 'GRAB' : isPos ? 'POS' : 'WEB';
             const resolvedFulfillment = normalizeFulfillmentStatus(
               typeof o.fulfillment_status === 'string' ? o.fulfillment_status : meta.fulfillmentStatus,
               orderStatus,
@@ -782,6 +783,7 @@ export default function OrdersPanel() {
           { key: 'ALL', label: 'Tất cả nguồn', count: orders.length },
           { key: 'WEB', label: '🌐 Đơn Website', count: orders.filter((o) => o.channel === 'WEB').length },
           { key: 'POS', label: '🏪 Đơn POS Quầy', count: orders.filter((o) => o.channel === 'POS').length },
+          { key: 'GRAB', label: '🛵 GrabFood', count: orders.filter((o) => o.channel === 'GRAB').length },
         ].map((c) => (
           <button
             type="button"
@@ -875,6 +877,10 @@ export default function OrdersPanel() {
                     {order.channel === 'POS' ? (
                       <span className={`${styles.badge} ${styles.badgePos}`}>
                         🏪 Bán tại quầy (POS)
+                      </span>
+                    ) : order.channel === 'GRAB' ? (
+                      <span className={`${styles.badge} ${styles.badgeDelivery}`}>
+                        🛵 GrabFood
                       </span>
                     ) : (
                       <span className={`${styles.badge} ${styles.badgeWeb}`}>

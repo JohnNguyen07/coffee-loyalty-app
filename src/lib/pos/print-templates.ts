@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 import { formatVND } from '@/data/menu';
 import {
+  GRAB_DIRECT_WEB_QR_URL,
   allocateOrderCupStickers,
   buildCupQrScanUrl,
   type CupQrTokenMeta,
@@ -9,7 +10,9 @@ import {
 
 export interface PrintablePosOrder {
   orderCode: string;
+  channel?: string;
   orderType: string;
+  grabShortOrderId?: string;
   paymentMethod: string;
   subtotal: number;
   discountAmount: number;
@@ -72,6 +75,7 @@ const ORDER_TYPE_LABEL: Record<string, string> = {
   TAKEAWAY: 'Mang đi (Takeaway)',
   DINE_IN: 'Dùng tại quán (Dine-in)',
   DELIVERY: 'Giao hàng (Delivery)',
+  GRABFOOD: 'GrabFood',
 };
 
 const PAYMENT_METHOD_LABEL: Record<string, string> = {
@@ -144,26 +148,47 @@ export function buildBaristaTicketHtml(
           codeGenerator: () => '',
         });
 
-  const shortType =
-    order.orderType === 'DINE_IN'
+  const isGrab =
+    String(order.channel || '').toUpperCase() === 'GRAB' ||
+    String(order.orderType || '').toUpperCase() === 'GRABFOOD' ||
+    String(order.orderCode || '').toUpperCase().startsWith('GRB-') ||
+    String(order.orderCode || '').toUpperCase().startsWith('GFS-');
+
+  const shortType = isGrab
+    ? 'GRABFOOD'
+    : order.orderType === 'DINE_IN'
       ? 'Tại quán'
       : order.orderType === 'DELIVERY'
         ? 'Giao hàng'
         : 'Mang đi';
 
+  const topOrderLabel = isGrab
+    ? order.grabShortOrderId
+      ? `GRAB #${order.grabShortOrderId}`
+      : `GRAB #${order.orderCode}`
+    : `#${order.orderCode}`;
+
   const cupsHtml = cups
     .map((cup) => {
-      const scanUrl = cup.code ? buildCupQrScanUrl(cup.code) : '';
+      const scanUrl = isGrab ? GRAB_DIRECT_WEB_QR_URL : cup.code ? buildCupQrScanUrl(cup.code) : '';
       const qrSvg = scanUrl ? renderQrSvg(scanUrl) : '';
-      const rightPanel = qrSvg
+      const rightPanel = isGrab
         ? `
+          <div class="qr-col">
+            ${qrSvg}
+            <div class="qr-brand">ulabbrew.com</div>
+            <div class="qr-code">Đặt trực tiếp<br/>ưu đãi hơn</div>
+          </div>
+        `
+        : qrSvg
+          ? `
           <div class="qr-col">
             ${qrSvg}
             <div class="qr-brand">ulabbrew.com</div>
             <div class="qr-code">${escapeHtml(cup.code)}</div>
           </div>
         `
-        : `
+          : `
           <div class="qr-col no-qr">
             <div class="no-qr-title">${order.pointsUsed > 0 ? 'ĐÃ DÙNG VÍ' : 'KHÔNG TÍCH'}</div>
             <div class="no-qr-sub">Không tích<br/>điểm mới</div>
@@ -174,14 +199,14 @@ export function buildBaristaTicketHtml(
       <div class="cup-sticker">
         <div class="info-col">
           <div class="cup-top">
-            <span class="order-code">#${escapeHtml(order.orderCode)}</span>
+            <span class="order-code">${escapeHtml(topOrderLabel)}</span>
             <span class="cup-seq">Ly ${cup.cupIndex}/${cup.totalCups}</span>
           </div>
           <div class="order-meta">${escapeHtml(shortType)} · ${escapeHtml(timeStr)}</div>
           <div class="drink-name">${escapeHtml(cup.productName)} <span class="drink-size">Size ${escapeHtml(cup.sizeLabel)}</span></div>
           <div class="drink-options">${escapeHtml(cup.optionsSummary || '100% đường · 100% đá')}</div>
           ${order.note ? `<div class="order-note">GC: ${escapeHtml(order.note)}</div>` : ''}
-          <div class="cup-footer">${escapeHtml(loc.locationName)} · ${escapeHtml(order.customerName)}</div>
+          <div class="cup-footer">${escapeHtml(loc.locationName)} · ${escapeHtml(isGrab ? 'GrabFood' : order.customerName)}</div>
         </div>
         ${rightPanel}
       </div>

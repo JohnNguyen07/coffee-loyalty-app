@@ -10,7 +10,8 @@ export const DEFAULT_LOCATION_ID = '00000000-0000-0000-0000-000000000002';
 export const DEFAULT_LOCATION_NAME = 'Ủ LAB — Quầy Chính';
 
 export type StaffRole = 'OWNER' | 'ADMIN' | 'MANAGER' | 'CASHIER' | 'INVENTORY_STAFF';
-export type OrderType = 'TAKEAWAY' | 'DINE_IN' | 'DELIVERY';
+export type OrderType = 'TAKEAWAY' | 'DINE_IN' | 'DELIVERY' | 'GRABFOOD';
+export const GRAB_DIRECT_WEB_QR_URL = 'https://ulabbrew.com/?ref=grab';
 export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'EWALLET';
 export type DiscountType = 'NONE' | 'PERCENT' | 'FIXED';
 export type FulfillmentStatus = 'PENDING' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELLED';
@@ -778,8 +779,19 @@ export function allocateOrderCupStickers(params: {
   });
 }
 
+export interface GrabSettlementBreakdown {
+  grossAmount: number;
+  merchantDiscount: number;
+  netSales: number;
+  commissionAmount: number;
+  vatAmount: number;
+  pitAmount: number;
+  netPayout: number;
+  status?: string;
+}
+
 export interface PosOrderMetadata {
-  channel: 'POS' | 'WEB';
+  channel: 'POS' | 'WEB' | 'GRAB';
   orderType: OrderType;
   paymentMethod: PaymentMethod;
   paymentStatus: 'PAID' | 'UNPAID' | 'REFUNDED';
@@ -802,6 +814,12 @@ export interface PosOrderMetadata {
   cancelledBy?: string;
   qrTokenCode?: string;
   cupQrTokens?: CupQrTokenMeta[];
+  grabShortOrderId?: string;
+  grabFinanceSource?: 'COUNTER_TICKET' | 'CSV_SETTLED';
+  grabTxId?: string;
+  grabSettlementId?: string;
+  grabTransferDate?: string;
+  grabBreakdown?: GrabSettlementBreakdown;
   userNote?: string;
 }
 
@@ -814,7 +832,7 @@ const POS_META_SUFFIX = ']]';
 export function normalizeFulfillmentStatus(
   status?: string | null,
   orderStatus?: string | null,
-  channel?: 'POS' | 'WEB'
+  channel?: 'POS' | 'WEB' | 'GRAB'
 ): FulfillmentStatus {
   if (orderStatus === 'CANCELLED') {
     return 'CANCELLED';
@@ -1086,10 +1104,17 @@ export function extractPosOrderMetadata(orderRow: Record<string, unknown>): PosO
   }
 
   const userObj = orderRow.user as { full_name?: string; phone?: string } | undefined;
-  const resolvedChannel =
-    (orderRow.channel as 'POS' | 'WEB' | undefined) ||
-    parsedMeta.channel ||
-    (String(orderRow.order_code || '').startsWith('POS-') ? 'POS' : 'WEB');
+  const orderCodeStr = String(orderRow.order_code || '').toUpperCase();
+  const rawRowChannel = String(orderRow.channel || '').toUpperCase();
+  const resolvedChannel: 'POS' | 'WEB' | 'GRAB' =
+    rawRowChannel === 'GRAB' ||
+    parsedMeta.channel === 'GRAB' ||
+    orderCodeStr.startsWith('GRB-') ||
+    orderCodeStr.startsWith('GFS-')
+      ? 'GRAB'
+      : rawRowChannel === 'POS' || parsedMeta.channel === 'POS' || orderCodeStr.startsWith('POS-')
+        ? 'POS'
+        : 'WEB';
 
   let parsedShippingFee = Number(orderRow.shipping_fee ?? parsedMeta.shippingFee ?? 0);
   if (!parsedShippingFee) {
@@ -1142,6 +1167,12 @@ export function extractPosOrderMetadata(orderRow: Record<string, unknown>): PosO
     cancelledBy: parsedMeta.cancelledBy || undefined,
     qrTokenCode: parsedMeta.qrTokenCode || undefined,
     cupQrTokens: Array.isArray(parsedMeta.cupQrTokens) ? parsedMeta.cupQrTokens : undefined,
+    grabShortOrderId: parsedMeta.grabShortOrderId || undefined,
+    grabFinanceSource: parsedMeta.grabFinanceSource || undefined,
+    grabTxId: parsedMeta.grabTxId || undefined,
+    grabSettlementId: parsedMeta.grabSettlementId || undefined,
+    grabTransferDate: parsedMeta.grabTransferDate || undefined,
+    grabBreakdown: parsedMeta.grabBreakdown || undefined,
     userNote: cleanUserNote || parsedMeta.userNote || '',
   };
 }

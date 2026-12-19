@@ -32,7 +32,9 @@ export async function GET(request: NextRequest) {
     const preset = (searchParams.get('preset') || 'TODAY') as DateRangePreset;
     const customFrom = searchParams.get('customFrom') || undefined;
     const customTo = searchParams.get('customTo') || undefined;
-    const channel = (searchParams.get('channel') || 'ALL') as 'ALL' | 'POS' | 'WEB';
+    const rawChannel = String(searchParams.get('channel') || 'ALL').toUpperCase();
+    const channel: 'ALL' | 'POS' | 'WEB' | 'GRAB' =
+      rawChannel === 'POS' || rawChannel === 'WEB' || rawChannel === 'GRAB' ? rawChannel : 'ALL';
 
     const openingCash = searchParams.has('openingCash')
       ? parseInt(searchParams.get('openingCash') || '0', 10)

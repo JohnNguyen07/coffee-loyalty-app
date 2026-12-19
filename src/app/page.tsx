@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { Suspense, useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -19,6 +19,7 @@ import MenuCard from '@/components/MenuCard/MenuCard';
 import CartDrawer from '@/components/CartDrawer/CartDrawer';
 import ProfilePanel from '@/components/ProfilePanel/ProfilePanel';
 import FloatingCartBar from '@/components/FloatingCartBar/FloatingCartBar';
+import GrabWelcomeModal from '@/components/GrabWelcomeModal/GrabWelcomeModal';
 import {
   CategorySvgIcon,
   StarSolidIcon,
@@ -604,6 +605,11 @@ export default function Home() {
 
       {/* Slide-over Member Profile & Loyalty Panel */}
       <ProfilePanel isOpen={profileOpen} onClose={() => setProfileOpen(false)} />
+
+      {/* Direct-Order Welcome Popup for customers scanning QR from GrabFood cups (?ref=grab) */}
+      <Suspense fallback={null}>
+        <GrabWelcomeModal onOpenProfile={() => setProfileOpen(true)} />
+      </Suspense>
     </div>
   );
 }

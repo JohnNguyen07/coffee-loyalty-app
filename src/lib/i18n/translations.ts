@@ -118,6 +118,21 @@ export const TRANSLATIONS = {
       footerGrab: 'Đặt GrabFood',
       footerCopy: '© 2026 Ủ LAB · Matcha & Cold Brew Thủ Công',
     },
+    grabWelcome: {
+      closeAria: 'Đóng thông báo ưu đãi đặt trực tiếp',
+      eyebrow: 'Ủ LAB DIRECT · ĐẶC QUYỀN ĐẶT TRỰC TIẾP',
+      title: 'Cảm ơn bạn đã thưởng thức Ủ LAB!',
+      subtitle:
+        'Lần tới hãy đặt trực tiếp qua Website ulabbrew.com, Fanpage hoặc Zalo Ủ LAB để hưởng trọn giá gốc và ưu đãi thành viên.',
+      benefitPrice: 'Giá gốc tại quán tốt hơn trên sàn cho toàn bộ Matcha & Cold Brew 18h.',
+      benefitLoyalty: 'Tích điểm thành viên hoàn 3% – 10% mỗi ly (tặng ngay 10.000đ khi đăng ký mới).',
+      benefitChannels: 'Hỗ trợ giao nhanh & tùy chỉnh đá/đường linh hoạt qua Web, Fanpage hoặc Zalo.',
+      ctaOrderDirect: 'Xem Menu & Đặt Trực Tiếp Ngay',
+      ctaRegister: 'Đăng ký Thành viên — Nhận 10.000đ',
+      ctaWallet: 'Xem Ví Điểm Thành Viên Của Bạn',
+      socialLabel: 'Hoặc nhắn đặt trực tiếp',
+      note: 'Đơn đặt qua GrabFood không áp dụng tích điểm thành viên.',
+    },
     categoryTabs: {
       tablistAria: 'Danh mục thực đơn',
       allDrinks: 'Tất cả món',
@@ -465,6 +480,21 @@ export const TRANSLATIONS = {
       footerMessenger: 'Message to Order',
       footerGrab: 'GrabFood',
       footerCopy: '© 2026 Ủ LAB · Hand-crafted Matcha & Cold Brew',
+    },
+    grabWelcome: {
+      closeAria: 'Close direct order offer popup',
+      eyebrow: 'Ủ LAB DIRECT · DIRECT ORDER PERKS',
+      title: 'Thank you for enjoying Ủ LAB!',
+      subtitle:
+        'Next time, order directly via ulabbrew.com, our Fanpage, or Zalo for better direct pricing and member cashback.',
+      benefitPrice: 'Direct in-store menu pricing without marketplace markups on all drinks.',
+      benefitLoyalty: 'Earn 3% – 10% cashback per cup (get 10,000₫ bonus when joining).',
+      benefitChannels: 'Fast delivery & custom ice/sweetness via Web, Fanpage, or Zalo.',
+      ctaOrderDirect: 'Browse Menu & Order Directly',
+      ctaRegister: 'Join Rewards — Get 10,000₫',
+      ctaWallet: 'Open Your Rewards Wallet',
+      socialLabel: 'Or message us directly',
+      note: 'GrabFood orders are not eligible for member loyalty points.',
     },
     categoryTabs: {
       tablistAria: 'Menu categories',

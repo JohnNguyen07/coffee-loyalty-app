@@ -34,7 +34,7 @@ export interface RevenueReportQuery {
   preset?: DateRangePreset;
   customFrom?: string;
   customTo?: string;
-  channel?: 'ALL' | 'POS' | 'WEB';
+  channel?: 'ALL' | 'POS' | 'WEB' | 'GRAB';
   openingCash?: number;
   actualCashCounted?: number;
   cashPayouts?: number;
@@ -44,7 +44,7 @@ export interface DetailedRevenueOrder {
   id: string;
   orderCode: string;
   status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
-  channel: 'POS' | 'WEB';
+  channel: 'POS' | 'WEB' | 'GRAB';
   customerName: string;
   customerPhone: string;
   paymentMethod: string;
@@ -165,7 +165,7 @@ function isUuidLike(val?: string): boolean {
 async function queryOrdersForRevenue(
   adminClient: ReturnType<typeof createAdminClient>,
   boundaries: { from: string; to: string },
-  channel?: 'ALL' | 'POS' | 'WEB',
+  channel?: 'ALL' | 'POS' | 'WEB' | 'GRAB',
   locationId?: string
 ): Promise<Record<string, unknown>[]> {
   const buildBaseQuery = (
@@ -198,6 +198,10 @@ async function queryOrdersForRevenue(
         q = useChannelColumn
           ? q.or('channel.eq.WEB,order_code.ilike.CF-%,order_code.ilike.ULAB-%')
           : q.or('order_code.ilike.CF-%,order_code.ilike.ULAB-%');
+      } else if (channel === 'GRAB') {
+        q = useChannelColumn
+          ? q.or('channel.eq.GRAB,order_code.ilike.GRB-%,order_code.ilike.GFS-%')
+          : q.or('order_code.ilike.GRB-%,order_code.ilike.GFS-%');
       }
     }
     return q;
@@ -397,6 +401,12 @@ async function computeShiftLiveMetrics(
   try {
     const orderRows = await queryOrdersForRevenue(adminClient, { from: openedAtIso, to: endIso }, 'ALL', locationId);
     for (const ord of orderRows) {
+      const codeUpper = String(ord.order_code || '').toUpperCase();
+      const chUpper = String(ord.channel || '').toUpperCase();
+      if (chUpper === 'GRAB' || codeUpper.startsWith('GRB-') || codeUpper.startsWith('GFS-')) {
+        // GrabFood orders settle via bank transfer CSV, NEVER in the physical counter shift drawer
+        continue;
+      }
       const amt = Math.max(0, Number(ord.total_due) || 0);
       if (ord.status === 'CONFIRMED') {
         cashSales += amt;
@@ -416,8 +426,7 @@ async function computeShiftLiveMetrics(
     const openedMs = new Date(openedAtIso).getTime();
     for (const tx of txs) {
       if (tx.status === 'VOIDED') continue;
-      // Do not count BANK_DEPOSIT closing handover back into cashOut of the shift being closed if linked differently,
-      // wait: during an open shift, every valid voucher created inside the shift updates cashIn/cashOut.
+      if (tx.category === 'GRAB_ADS' || tx.paymentMethod === 'BANK_TRANSFER') continue;
       const belongsToShift =
         tx.shiftId === shiftId ||
         (!tx.shiftId && new Date(tx.createdAt).getTime() >= openedMs);
@@ -1172,9 +1181,15 @@ export async function getRevenueReport(
     });
   }
 
-  // Filter out VOIDED cashbook transactions when computing totals
+  // Filter out VOIDED cashbook transactions and bank-settled GrabAds when computing physical counter cash payouts
   const cashPayoutsFromBook = cashTransactions
-    .filter((tx) => tx.status !== 'VOIDED' && tx.type === 'PAYMENT')
+    .filter(
+      (tx) =>
+        tx.status !== 'VOIDED' &&
+        tx.type === 'PAYMENT' &&
+        tx.category !== 'GRAB_ADS' &&
+        tx.paymentMethod !== 'BANK_TRANSFER'
+    )
     .reduce((sum, tx) => sum + tx.amount, 0);
 
   const effectiveOpeningCash =

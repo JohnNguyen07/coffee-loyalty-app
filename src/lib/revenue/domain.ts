@@ -111,12 +111,28 @@ export interface CategoryRevenueItem {
 }
 
 export interface ChannelRevenueItem {
-  channel: 'POS' | 'WEB';
+  channel: 'POS' | 'WEB' | 'GRAB';
   label: string;
   orderCount: number;
   netRevenue: number;
   averageOrderValue: number;
   sharePercent: number;
+}
+
+export function isGrabChannelOrder(ord: Pick<RawOrderForRevenue, 'channel' | 'order_code'>): boolean {
+  const rawChannel = String(ord.channel || '').toUpperCase();
+  const code = String(ord.order_code || '').toUpperCase();
+  return rawChannel === 'GRAB' || code.startsWith('GRB-') || code.startsWith('GFS-');
+}
+
+export function isUnsettledGrabCounterTicket(
+  ord: Pick<RawOrderForRevenue, 'channel' | 'order_code' | 'total_due' | 'subtotal'>
+): boolean {
+  return (
+    isGrabChannelOrder(ord) &&
+    Math.max(0, Number(ord.total_due) || 0) === 0 &&
+    Math.max(0, Number(ord.subtotal) || 0) === 0
+  );
 }
 
 export interface NetOperatingCashflowBreakdown {
@@ -193,6 +209,7 @@ export type CashTransactionCategory =
   | 'SHIPPING'         // Tiền trả shipper ngoài
   | 'OPENING_FLOAT'    // Rót tiền quỹ / tiền thối đầu ca
   | 'BANK_DEPOSIT'     // Nộp tiền doanh thu về chủ quán / ngân hàng
+  | 'GRAB_ADS'         // Chi phí quảng cáo & chiến dịch GrabFood (trừ qua tài khoản sàn)
   | 'OTHER';           // Chi phí khác
 
 export const CASH_CATEGORY_LABELS: Record<CashTransactionCategory, string> = {
@@ -203,6 +220,7 @@ export const CASH_CATEGORY_LABELS: Record<CashTransactionCategory, string> = {
   SHIPPING: 'Chi phí giao hàng (Shipper ngoài)',
   OPENING_FLOAT: 'Rót tiền quỹ / Tiền thối đầu ca',
   BANK_DEPOSIT: 'Nộp tiền doanh thu về chủ quán / Ngân hàng',
+  GRAB_ADS: 'Quảng cáo & Chiến dịch GrabFood',
   OTHER: 'Khoản thu / chi khác',
 };
 
@@ -581,28 +599,38 @@ export function calculateCategoryRevenue(orders: RawOrderForRevenue[]): Category
 }
 
 /**
- * Calculates channel revenue breakdown (POS vs WEB).
+ * Calculates channel revenue breakdown (POS vs WEB vs GRAB).
  */
 export function calculateChannelBreakdown(orders: RawOrderForRevenue[]): ChannelRevenueItem[] {
-  const acc: Record<'POS' | 'WEB', { count: number; revenue: number }> = {
+  const acc: Record<'POS' | 'WEB' | 'GRAB', { count: number; revenue: number }> = {
     POS: { count: 0, revenue: 0 },
     WEB: { count: 0, revenue: 0 },
+    GRAB: { count: 0, revenue: 0 },
   };
 
   for (const ord of orders) {
     if (ord.status !== 'CONFIRMED') continue;
+    if (isUnsettledGrabCounterTicket(ord)) continue;
     const rawChannel = String(ord.channel || '').toUpperCase();
     const code = String(ord.order_code || '').toUpperCase();
-    const resolvedChannel: 'POS' | 'WEB' =
-      rawChannel === 'WEB' || code.startsWith('CF-') || code.startsWith('ULAB-') ? 'WEB' : 'POS';
+    const resolvedChannel: 'POS' | 'WEB' | 'GRAB' = isGrabChannelOrder(ord)
+      ? 'GRAB'
+      : rawChannel === 'WEB' || code.startsWith('CF-') || code.startsWith('ULAB-')
+        ? 'WEB'
+        : 'POS';
     acc[resolvedChannel].count++;
     acc[resolvedChannel].revenue += Math.max(0, Number(ord.total_due) || 0);
   }
 
-  const totalRev = acc.POS.revenue + acc.WEB.revenue;
-  return (['POS', 'WEB'] as const).map((ch) => ({
+  const totalRev = acc.POS.revenue + acc.WEB.revenue + acc.GRAB.revenue;
+  const labels: Record<'POS' | 'WEB' | 'GRAB', string> = {
+    POS: 'POS Tại Quầy',
+    WEB: 'Đặt Hàng Online / Web',
+    GRAB: 'GrabFood (Thực nhận)',
+  };
+  return (['POS', 'WEB', 'GRAB'] as const).map((ch) => ({
     channel: ch,
-    label: ch === 'POS' ? 'POS Tại Quầy' : 'Đặt Hàng Online / Web',
+    label: labels[ch],
     orderCount: acc[ch].count,
     netRevenue: acc[ch].revenue,
     averageOrderValue: acc[ch].count > 0 ? Math.round(acc[ch].revenue / acc[ch].count) : 0,
@@ -644,6 +672,9 @@ export function calculateDailySales(orders: RawOrderForRevenue[]): DailySalesBuc
       Math.max(0, Number(ord.discount_amount) || 0) + Math.max(0, Number(ord.points_used) || 0);
 
     if (ord.status === 'CONFIRMED') {
+      if (isUnsettledGrabCounterTicket(ord)) {
+        continue;
+      }
       bucket.orderCount++;
       bucket.grossSales += subtotal;
       bucket.discounts += discountTotal;
@@ -698,6 +729,7 @@ export function calculateHourlySales(orders: RawOrderForRevenue[]): HourlySalesB
 
   for (const ord of orders) {
     if (ord.status !== 'CONFIRMED') continue;
+    if (isUnsettledGrabCounterTicket(ord)) continue;
     const d = new Date(ord.created_at);
     const vnHour = (d.getUTCHours() + 7) % 24;
     if (map.has(vnHour)) {
@@ -730,7 +762,10 @@ export function calculateRevenueSummary(
   let cancelledOrdersCount = 0;
 
   let totalCollected = 0;
+  let counterCollected = 0;
+  let grabSettledCollected = 0;
   let totalRefunded = 0;
+  let counterRefunded = 0;
   let pointsRefunded = 0;
   let addonRevenue = 0;
   let addonCount = 0;
@@ -740,14 +775,24 @@ export function calculateRevenueSummary(
     const totalDue = Math.max(0, Number(ord.total_due) || 0);
     const pointsUsed = Math.max(0, Number(ord.points_used) || 0);
     const discountAmount = Math.max(0, Number(ord.discount_amount) || 0);
+    const isGrab = isGrabChannelOrder(ord);
 
     if (ord.status === 'CONFIRMED') {
+      if (isUnsettledGrabCounterTicket(ord)) {
+        // Counter ticket only printed 50x30mm Grab sticker & deducted inventory; revenue comes from CSV settlement.
+        continue;
+      }
       completedOrdersCount++;
       grossSales += subtotal;
       discounts += discountAmount;
       pointsDiscount += pointsUsed;
       netRevenue += totalDue;
-      totalCollected += totalDue; // Gộp chung 1 tài khoản Tiền
+      totalCollected += totalDue;
+      if (isGrab) {
+        grabSettledCollected += totalDue; // Paid via Grab bank settlement, NEVER into physical cash drawer
+      } else {
+        counterCollected += totalDue; // Unified counter Money account
+      }
       for (const it of ord.items || []) {
         const toppingMetrics = extractOrderItemToppingMetrics(it);
         addonRevenue += toppingMetrics.toppingRevenue;
@@ -760,16 +805,19 @@ export function calculateRevenueSummary(
       pointsRefunded += pointsUsed;
       if (totalDue > 0) {
         totalRefunded += totalDue;
+        if (!isGrab) {
+          counterRefunded += totalDue;
+        }
       }
     }
   }
 
   const averageOrderValue = completedOrdersCount > 0 ? Math.round(netRevenue / completedOrdersCount) : 0;
 
-  // Unified Money Reconciliation & Variance calculation
+  // Physical counter cash drawer reconciliation (excludes Grab bank settlements)
   const openingCash = Math.max(0, Math.floor(cashInput.openingCash || 0));
   const cashPayouts = Math.max(0, Math.floor(cashInput.cashPayouts || 0));
-  const expectedCash = openingCash + totalCollected - totalRefunded - cashPayouts;
+  const expectedCash = openingCash + counterCollected - counterRefunded - cashPayouts;
 
   const actualCash =
     cashInput.actualCashCounted !== undefined && cashInput.actualCashCounted !== null
@@ -792,7 +840,7 @@ export function calculateRevenueSummary(
       orderCount: completedOrdersCount,
       totalMoneyCollected: totalCollected,
       actualCash,
-      bankTransferAmount: 0,
+      bankTransferAmount: grabSettledCollected,
     },
     orderRevenue: {
       grossSales,
@@ -804,22 +852,22 @@ export function calculateRevenueSummary(
       addonCount,
     },
     collection: {
-      cashCollected: totalCollected,
-      bankTransferCollected: 0,
+      cashCollected: counterCollected,
+      bankTransferCollected: grabSettledCollected,
       ewalletCollected: 0,
       totalCollected,
     },
     refunds: {
       totalRefunded,
-      cashRefunded: totalRefunded,
-      bankTransferRefunded: 0,
+      cashRefunded: counterRefunded,
+      bankTransferRefunded: Math.max(0, totalRefunded - counterRefunded),
       pointsRefunded,
       cancelledOrderCount: cancelledOrdersCount,
     },
     cashReconciliation: {
       openingCash,
-      cashSales: totalCollected,
-      cashRefunds: totalRefunded,
+      cashSales: counterCollected,
+      cashRefunds: counterRefunded,
       cashPayouts,
       expectedCash,
       actualCash,
@@ -925,6 +973,7 @@ const VALID_CASH_CATEGORIES = new Set<CashTransactionCategory>([
   'SHIPPING',
   'OPENING_FLOAT',
   'BANK_DEPOSIT',
+  'GRAB_ADS',
   'OTHER',
 ]);
 
