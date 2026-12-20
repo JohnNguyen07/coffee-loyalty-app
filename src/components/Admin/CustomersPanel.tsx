@@ -3,7 +3,21 @@
 import { useState, useEffect, useCallback } from 'react';
 import styles from './CustomersPanel.module.css';
 import { formatVND } from '@/data/menu';
-import { type MvpRole, canAdjustMemberPoints, canDeleteMember } from '@/lib/rbac/domain';
+import {
+  type MvpRole,
+  canAdjustMemberPoints,
+  canDeleteMember,
+  canResetMemberPassword,
+} from '@/lib/rbac/domain';
+
+function generateRandomMemberPassword(length = 10): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+  let result = '';
+  for (let i = 0; i < length; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
 
 export type CustomerSubTab = 'list' | 'detail' | 'all' | 'members';
 
@@ -101,6 +115,9 @@ export default function CustomersPanel({
   const effectiveRoleLoaded = roleLoaded !== undefined ? roleLoaded : fallbackRoleLoaded;
   const canAdjustPoints = Boolean(effectiveRoleLoaded && effectiveRole && canAdjustMemberPoints(effectiveRole));
   const canDelete = Boolean(effectiveRoleLoaded && effectiveRole && canDeleteMember(effectiveRole));
+  const canResetPassword = Boolean(effectiveRoleLoaded && effectiveRole && canResetMemberPassword(effectiveRole));
+  const canResetCustomerTarget = (c: Customer) =>
+    canResetPassword && (effectiveRole === 'OWNER' || (c.role !== 'ADMIN' && (c.email || '').toLowerCase() !== 'admin@coffeehouse.vn'));
   const isDeletableCustomer = (c: Customer) =>
     canDelete && c.role !== 'ADMIN' && (c.email || '').toLowerCase() !== 'admin@coffeehouse.vn';
 
@@ -136,6 +153,56 @@ export default function CustomersPanel({
   const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null);
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  // Reset Customer Password Modal State (ADMIN / OWNER only)
+  const [resetPassCustomer, setResetPassCustomer] = useState<Customer | null>(null);
+  const [resetPassValue, setResetPassValue] = useState('');
+  const [showResetPass, setShowResetPass] = useState(false);
+  const [resetPassSubmitting, setResetPassSubmitting] = useState(false);
+  const [resetPassError, setResetPassError] = useState<string | null>(null);
+
+  const openResetPasswordModal = (c: Customer) => {
+    setResetPassCustomer(c);
+    setResetPassValue('');
+    setShowResetPass(false);
+    setResetPassError(null);
+  };
+
+  const handleConfirmResetCustomerPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetPassCustomer) return;
+    if (resetPassValue.trim().length < 6) {
+      setResetPassError('Mật khẩu mới phải có ít nhất 6 ký tự.');
+      return;
+    }
+    setResetPassSubmitting(true);
+    setResetPassError(null);
+    try {
+      const res = await fetch('/api/admin/customers/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: resetPassCustomer.id,
+          newPassword: resetPassValue,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setResetPassError(data.error || 'Không thể đặt mật khẩu khách hàng.');
+        return;
+      }
+      setActionMessage({
+        text: data.message || `Đã đặt mật khẩu mới cho khách hàng ${resetPassCustomer.full_name}.`,
+      });
+      setResetPassCustomer(null);
+      setResetPassValue('');
+      setShowResetPass(false);
+    } catch {
+      setResetPassError('Lỗi kết nối máy chủ khi đặt mật khẩu.');
+    } finally {
+      setResetPassSubmitting(false);
+    }
+  };
 
   // Fetch list of customers
   const fetchCustomers = useCallback(async () => {
@@ -625,6 +692,21 @@ export default function CustomersPanel({
                           >
                             ✏️ Sửa
                           </button>
+                          {canResetCustomerTarget(c) && (
+                            <button
+                              type="button"
+                              className={styles.actionBtn}
+                              style={{
+                                color: '#006241',
+                                borderColor: '#a7f3d0',
+                                background: '#ecfdf5',
+                              }}
+                              onClick={() => openResetPasswordModal(c)}
+                              title="Đặt mật khẩu đăng nhập cho khách hàng (Admin/Owner)"
+                            >
+                              🔑 Đặt mật khẩu
+                            </button>
+                          )}
                           <button
                             type="button"
                             className={`${styles.actionBtn} ${styles.primaryActionBtn}`}
@@ -749,6 +831,25 @@ export default function CustomersPanel({
                       >
                         ✏️ Sửa
                       </button>
+                      {canResetCustomerTarget(detailCustomer) && (
+                        <button
+                          type="button"
+                          onClick={() => openResetPasswordModal(detailCustomer)}
+                          style={{
+                            padding: '2px 8px',
+                            fontSize: '0.75rem',
+                            borderRadius: 6,
+                            border: '1px solid #a7f3d0',
+                            background: '#ecfdf5',
+                            color: '#006241',
+                            cursor: 'pointer',
+                            fontWeight: 600,
+                          }}
+                          title="Đặt mật khẩu đăng nhập cho khách hàng (Admin/Owner)"
+                        >
+                          🔑 Đặt mật khẩu
+                        </button>
+                      )}
                       {isDeletableCustomer(detailCustomer) && (
                         <button
                           type="button"
@@ -1517,6 +1618,149 @@ export default function CustomersPanel({
                 {deleteSubmitting ? 'Đang xóa...' : '🗑️ Xác nhận xóa'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Reset Customer Password Modal (ADMIN / OWNER only) */}
+      {resetPassCustomer && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.5)',
+            zIndex: 130,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+        >
+          <div
+            style={{
+              background: '#fff',
+              borderRadius: 12,
+              padding: 20,
+              maxWidth: 440,
+              width: '100%',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.18)',
+            }}
+          >
+            <h3 style={{ margin: '0 0 6px', fontSize: '1.05rem', color: '#1e3932' }}>
+              🔑 Đặt mật khẩu khách hàng
+            </h3>
+            <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: '#475569' }}>
+              Tài khoản: <strong>{resetPassCustomer.full_name}</strong>{' '}
+              ({resetPassCustomer.phone || resetPassCustomer.email})
+            </p>
+            <form onSubmit={handleConfirmResetCustomerPassword}>
+              <div className={styles.formGroup}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, gap: 8, flexWrap: 'wrap' }}>
+                  <label className={styles.formLabel} style={{ marginBottom: 0 }}>
+                    Mật khẩu mới (≥ 6 ký tự) *
+                  </label>
+                  <div style={{ display: 'flex', gap: 10 }}>
+                    {(resetPassCustomer.phone || '').replace(/\D/g, '').length >= 6 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResetPassValue((resetPassCustomer.phone || '').replace(/\D/g, ''));
+                          setShowResetPass(true);
+                        }}
+                        style={{
+                          fontSize: '0.75rem',
+                          fontWeight: 600,
+                          color: '#006241',
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          padding: 0,
+                          textDecoration: 'underline',
+                        }}
+                      >
+                        Dùng SĐT
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResetPassValue(generateRandomMemberPassword(10));
+                        setShowResetPass(true);
+                      }}
+                      style={{
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        color: '#1d4ed8',
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        padding: 0,
+                        textDecoration: 'underline',
+                      }}
+                    >
+                      Tạo ngẫu nhiên
+                    </button>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <input
+                    type={showResetPass ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    placeholder="Nhập mật khẩu mới..."
+                    value={resetPassValue}
+                    onChange={(e) => setResetPassValue(e.target.value)}
+                    className={styles.formInput}
+                    style={{ flex: 1 }}
+                  />
+                  <button
+                    type="button"
+                    className={styles.actionBtn}
+                    onClick={() => setShowResetPass((prev) => !prev)}
+                  >
+                    {showResetPass ? 'Ẩn' : 'Hiện'}
+                  </button>
+                </div>
+              </div>
+
+              {resetPassError && (
+                <div
+                  style={{
+                    marginBottom: 12,
+                    padding: '9px 12px',
+                    borderRadius: 8,
+                    background: '#fde8e8',
+                    color: '#9b1c1c',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  {resetPassError}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                <button
+                  type="button"
+                  className={styles.actionBtn}
+                  disabled={resetPassSubmitting}
+                  onClick={() => {
+                    setResetPassCustomer(null);
+                    setResetPassValue('');
+                    setResetPassError(null);
+                  }}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  className={`${styles.actionBtn} ${styles.primaryActionBtn}`}
+                  disabled={resetPassSubmitting}
+                >
+                  {resetPassSubmitting ? 'Đang lưu...' : 'Xác nhận đặt mật khẩu'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

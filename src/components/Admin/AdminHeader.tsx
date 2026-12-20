@@ -21,8 +21,71 @@ export default function AdminHeader({
   const [activeLocation, setActiveLocation] = useState<LocationItem | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [showChangePassModal, setShowChangePassModal] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassText, setShowPassText] = useState(false);
+  const [changePassBusy, setChangePassBusy] = useState(false);
+  const [changePassError, setChangePassError] = useState<string | null>(null);
+  const [changePassSuccess, setChangePassSuccess] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+
+  const openChangePassModal = () => {
+    setProfileOpen(false);
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setShowPassText(false);
+    setChangePassError(null);
+    setChangePassSuccess(null);
+    setShowChangePassModal(true);
+  };
+
+  const closeChangePassModal = () => {
+    setShowChangePassModal(false);
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setChangePassError(null);
+    setChangePassSuccess(null);
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setChangePassError(null);
+    setChangePassSuccess(null);
+    if (newPassword.trim().length < 6) {
+      setChangePassError('Mật khẩu mới phải có ít nhất 6 ký tự.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setChangePassError('Xác nhận mật khẩu mới không khớp.');
+      return;
+    }
+    setChangePassBusy(true);
+    try {
+      const res = await fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setChangePassError(data.error || 'Không thể đổi mật khẩu.');
+        return;
+      }
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setChangePassSuccess(data.message || 'Đổi mật khẩu thành công!');
+    } catch {
+      setChangePassError('Lỗi kết nối máy chủ khi đổi mật khẩu.');
+    } finally {
+      setChangePassBusy(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -314,6 +377,14 @@ export default function AdminHeader({
                   );
                 })}
               </div>
+
+              <button
+                type="button"
+                className={styles.changePassTrigger}
+                onClick={openChangePassModal}
+              >
+                🔑 Đổi mật khẩu
+              </button>
             </div>
           )}
 
@@ -327,6 +398,101 @@ export default function AdminHeader({
           </button>
         </div>
       </div>
+
+      {showChangePassModal && (
+        <div
+          className={styles.pwModalOverlay}
+          onClick={closeChangePassModal}
+        >
+          <div
+            className={styles.pwModalCard}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-label="Đổi mật khẩu tài khoản"
+          >
+            <div className={styles.pwModalHeader}>
+              <h3 className={styles.pwModalTitle}>🔑 Đổi mật khẩu tài khoản</h3>
+              <button
+                type="button"
+                className={styles.pwModalClose}
+                onClick={closeChangePassModal}
+                aria-label="Đóng"
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleChangePassword}>
+              <div className={styles.pwField}>
+                <label className={styles.pwLabel}>Mật khẩu hiện tại *</label>
+                <div className={styles.pwInputRow}>
+                  <input
+                    type={showPassText ? 'text' : 'password'}
+                    className={styles.pwInput}
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Nhập mật khẩu hiện tại"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className={styles.pwToggleBtn}
+                    onClick={() => setShowPassText((v) => !v)}
+                  >
+                    {showPassText ? 'Ẩn' : 'Hiện'}
+                  </button>
+                </div>
+              </div>
+
+              <div className={styles.pwField}>
+                <label className={styles.pwLabel}>Mật khẩu mới (tối thiểu 6 ký tự) *</label>
+                <input
+                  type={showPassText ? 'text' : 'password'}
+                  className={styles.pwInput}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Nhập mật khẩu mới..."
+                  minLength={6}
+                  required
+                />
+              </div>
+
+              <div className={styles.pwField}>
+                <label className={styles.pwLabel}>Xác nhận mật khẩu mới *</label>
+                <input
+                  type={showPassText ? 'text' : 'password'}
+                  className={styles.pwInput}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Nhập lại mật khẩu mới..."
+                  minLength={6}
+                  required
+                />
+              </div>
+
+              {changePassError && <div className={styles.pwError}>{changePassError}</div>}
+              {changePassSuccess && <div className={styles.pwSuccess}>{changePassSuccess}</div>}
+
+              <div className={styles.pwActions}>
+                <button
+                  type="button"
+                  className={styles.logoutBtn}
+                  onClick={closeChangePassModal}
+                >
+                  Đóng
+                </button>
+                <button
+                  type="submit"
+                  className={styles.pwPrimaryBtn}
+                  disabled={changePassBusy}
+                >
+                  {changePassBusy ? 'Đang lưu...' : 'Xác nhận đổi mật khẩu'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

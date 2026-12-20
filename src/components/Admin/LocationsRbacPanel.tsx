@@ -1173,7 +1173,7 @@ export default function LocationsRbacPanel() {
                                 onClick={() => handleOpenResetPassword(st)}
                                 disabled={!canResetTarget}
                               >
-                                Đặt lại MK
+                                Đặt mật khẩu
                               </button>
                               {st.role !== 'OWNER' && canManageTarget && (
                                 <>

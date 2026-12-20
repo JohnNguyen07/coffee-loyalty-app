@@ -574,6 +574,40 @@ export function canResetStaffPassword(actorRole: MvpRole, targetRole: MvpRole): 
   return canAssignRole(actorRole, targetRole);
 }
 
+/**
+ * Only OWNER and ADMIN may set/reset customer member passwords.
+ */
+export function canResetMemberPassword(actorRole: MvpRole): boolean {
+  return actorRole === 'OWNER' || actorRole === 'ADMIN';
+}
+
+/**
+ * Validate self-service password change input.
+ */
+export function validatePasswordChangeInput(input: {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword?: string;
+}): { currentPassword: string; newPassword: string } {
+  const currentPassword = String(input.currentPassword ?? '');
+  const newPassword = String(input.newPassword ?? '').trim();
+
+  if (!currentPassword) {
+    throw new Error('Vui lòng nhập mật khẩu hiện tại.');
+  }
+  if (newPassword.length < 6) {
+    throw new Error('Mật khẩu mới phải có ít nhất 6 ký tự.');
+  }
+  if (newPassword === currentPassword) {
+    throw new Error('Mật khẩu mới phải khác mật khẩu hiện tại.');
+  }
+  if (input.confirmPassword !== undefined && String(input.confirmPassword) !== String(input.newPassword)) {
+    throw new Error('Xác nhận mật khẩu mới không khớp.');
+  }
+
+  return { currentPassword, newPassword };
+}
+
 export interface RolePermissionMatrixRow {
   key: string;
   group: string;
@@ -713,12 +747,14 @@ export type RbacAuditAction =
   | 'CREATE_STAFF'
   | 'UPDATE_STAFF'
   | 'RESET_STAFF_PASSWORD'
+  | 'CHANGE_OWN_PASSWORD'
+  | 'RESET_MEMBER_PASSWORD'
   | 'TOGGLE_STAFF_STATUS'
   | 'REVOKE_STAFF'
   | 'UPDATE_BUSINESS_PROFILE'
   | 'SWITCH_LOCATION';
 
-export type RbacAuditTargetType = 'LOCATION' | 'STAFF' | 'BUSINESS';
+export type RbacAuditTargetType = 'LOCATION' | 'STAFF' | 'BUSINESS' | 'CUSTOMER';
 
 export interface RbacAuditLogItem {
   id: string;

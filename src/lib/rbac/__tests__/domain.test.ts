@@ -26,6 +26,8 @@ import {
   validateStaffPassword,
   validateStaffUpdateInput,
   canResetStaffPassword,
+  canResetMemberPassword,
+  validatePasswordChangeInput,
   canManageBusinessProfile,
   validateUpdateBusinessProfile,
   getRolePermissionMatrix,
@@ -614,5 +616,46 @@ describe('Module M04: Business, Locations & Role-Based Access Control (RBAC)', (
     assert.strictEqual(canDeleteMember('MANAGER'), false);
     assert.strictEqual(canDeleteMember('CASHIER'), false);
     assert.strictEqual(canDeleteMember('INVENTORY_STAFF'), false);
+  });
+
+  // Test 25: Đặt mật khẩu khách hàng (ADMIN+) & phân cấp đặt mật khẩu nhân sự
+  it('25. Chỉ OWNER/ADMIN có quyền đặt mật khẩu khách hàng; phân cấp đặt MK nhân sự được bảo vệ', () => {
+    assert.strictEqual(canResetMemberPassword('OWNER'), true);
+    assert.strictEqual(canResetMemberPassword('ADMIN'), true);
+    assert.strictEqual(canResetMemberPassword('MANAGER'), false);
+    assert.strictEqual(canResetMemberPassword('CASHIER'), false);
+    assert.strictEqual(canResetMemberPassword('INVENTORY_STAFF'), false);
+
+    assert.strictEqual(canResetStaffPassword('OWNER', 'OWNER'), true);
+    assert.strictEqual(canResetStaffPassword('OWNER', 'ADMIN'), true);
+    assert.strictEqual(canResetStaffPassword('ADMIN', 'MANAGER'), true);
+    assert.strictEqual(canResetStaffPassword('ADMIN', 'CASHIER'), true);
+    assert.strictEqual(canResetStaffPassword('ADMIN', 'INVENTORY_STAFF'), true);
+    assert.strictEqual(canResetStaffPassword('ADMIN', 'ADMIN'), false);
+    assert.strictEqual(canResetStaffPassword('ADMIN', 'OWNER'), false);
+  });
+
+  // Test 26: Kiểm tra dữ liệu tự đổi mật khẩu
+  it('26. Kiểm tra validation đổi mật khẩu (thiếu MK cũ, < 6 ký tự, trùng MK cũ, lệch xác nhận)', () => {
+    assert.throws(() =>
+      validatePasswordChangeInput({ currentPassword: '', newPassword: 'newpassword', confirmPassword: 'newpassword' })
+    );
+    assert.throws(() =>
+      validatePasswordChangeInput({ currentPassword: 'oldpassword', newPassword: '123', confirmPassword: '123' })
+    );
+    assert.throws(() =>
+      validatePasswordChangeInput({ currentPassword: 'oldpassword', newPassword: 'oldpassword', confirmPassword: 'oldpassword' })
+    );
+    assert.throws(() =>
+      validatePasswordChangeInput({ currentPassword: 'oldpassword', newPassword: 'newpassword', confirmPassword: 'other' })
+    );
+
+    const valid = validatePasswordChangeInput({
+      currentPassword: 'oldpassword',
+      newPassword: '  newpass123  ',
+      confirmPassword: '  newpass123  ',
+    });
+    assert.strictEqual(valid.currentPassword, 'oldpassword');
+    assert.strictEqual(valid.newPassword, 'newpass123');
   });
 });

@@ -199,3 +199,99 @@ export async function deleteMemberAuthUser(
 
   return { deletedAuthIds };
 }
+
+/**
+ * Set or reset a customer member's Supabase Auth password.
+ * If no linked Auth user exists yet, provisions one automatically and links `public.users.google_id`.
+ */
+export async function resetMemberAuthPassword(
+  adminClient: AdminSupabaseClient,
+  params: {
+    publicUserId: string;
+    googleId?: string | null;
+    email?: string | null;
+    fullName: string;
+    phone?: string | null;
+    newPassword: string;
+  }
+): Promise<
+  | { ok: true; provisioned: boolean; authUserId: string }
+  | { ok: false; status: number; error: string }
+> {
+  try {
+    let matchedUser: User | null = null;
+
+    if (params.googleId) {
+      const { data } = await adminClient.auth.admin.getUserById(params.googleId);
+      if (data?.user) matchedUser = data.user;
+    }
+
+    if (!matchedUser && params.publicUserId && params.publicUserId !== params.googleId) {
+      const { data } = await adminClient.auth.admin.getUserById(params.publicUserId);
+      if (data?.user) matchedUser = data.user;
+    }
+
+    if (!matchedUser && params.email) {
+      const targetEmail = params.email.trim().toLowerCase();
+      const allUsers = await listAllAuthUsers(adminClient);
+      matchedUser = allUsers.find((u) => (u.email || '').toLowerCase() === targetEmail) || null;
+    }
+
+    if (matchedUser) {
+      const { error } = await adminClient.auth.admin.updateUserById(matchedUser.id, {
+        password: params.newPassword,
+        email_confirm: true,
+      });
+      if (error) {
+        return {
+          ok: false,
+          status: 500,
+          error: error.message || 'Không thể cập nhật mật khẩu đăng nhập.',
+        };
+      }
+      return { ok: true, provisioned: false, authUserId: matchedUser.id };
+    }
+
+    const cleanDigits = String(params.phone || '').replace(/\D/g, '');
+    const fallbackEmail =
+      params.email && params.email.trim()
+        ? params.email.trim().toLowerCase()
+        : cleanDigits.length >= 6
+          ? `member.${cleanDigits}@ulab.vn`
+          : '';
+
+    if (!fallbackEmail) {
+      return {
+        ok: false,
+        status: 400,
+        error: 'Khách hàng chưa có email hoặc số điện thoại hợp lệ để tạo tài khoản đăng nhập.',
+      };
+    }
+
+    const created = await createMemberAuthUser(adminClient, {
+      email: fallbackEmail,
+      password: params.newPassword,
+      fullName: params.fullName,
+      phone: cleanDigits,
+    });
+
+    if (!created.ok) {
+      return created;
+    }
+
+    if (created.authUserId !== params.publicUserId) {
+      await adminClient
+        .from('users')
+        .update({ google_id: created.authUserId, updated_at: new Date().toISOString() })
+        .eq('id', params.publicUserId);
+    }
+
+    return { ok: true, provisioned: true, authUserId: created.authUserId };
+  } catch (err: unknown) {
+    return {
+      ok: false,
+      status: 500,
+      error: err instanceof Error ? err.message : 'Lỗi đặt lại mật khẩu thành viên.',
+    };
+  }
+}

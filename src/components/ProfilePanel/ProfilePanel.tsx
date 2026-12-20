@@ -31,6 +31,51 @@ export default function ProfilePanel({ isOpen, onClose }: ProfilePanelProps) {
   const { profile, signOut } = useAuth();
   const { locale, t } = useI18n();
   const [activeTab, setActiveTab] = useState<'history' | 'policy'>('history');
+  const [showPwForm, setShowPwForm] = useState(false);
+  const [pwCurrent, setPwCurrent] = useState('');
+  const [pwNew, setPwNew] = useState('');
+  const [pwConfirm, setPwConfirm] = useState('');
+  const [pwVisible, setPwVisible] = useState(false);
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwFeedback, setPwFeedback] = useState<{ text: string; isError?: boolean } | null>(null);
+
+  const handleMemberPasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwFeedback(null);
+    if (pwNew.trim().length < 6) {
+      setPwFeedback({ text: 'Mật khẩu mới phải có ít nhất 6 ký tự.', isError: true });
+      return;
+    }
+    if (pwNew !== pwConfirm) {
+      setPwFeedback({ text: 'Xác nhận mật khẩu mới không khớp.', isError: true });
+      return;
+    }
+    setPwBusy(true);
+    try {
+      const res = await fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: pwCurrent,
+          newPassword: pwNew,
+          confirmPassword: pwConfirm,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setPwFeedback({ text: data.error || 'Không thể đổi mật khẩu.', isError: true });
+        return;
+      }
+      setPwCurrent('');
+      setPwNew('');
+      setPwConfirm('');
+      setPwFeedback({ text: data.message || 'Đổi mật khẩu thành công!' });
+    } catch {
+      setPwFeedback({ text: 'Lỗi kết nối máy chủ khi đổi mật khẩu.', isError: true });
+    } finally {
+      setPwBusy(false);
+    }
+  };
 
   const isLoggedIn = Boolean(profile);
 
@@ -268,7 +313,129 @@ export default function ProfilePanel({ isOpen, onClose }: ProfilePanelProps) {
                 </div>
               )}
 
-              <div className={styles.authSection}>
+              <div className={styles.authSection} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPwForm((prev) => !prev);
+                    setPwFeedback(null);
+                    setPwCurrent('');
+                    setPwNew('');
+                    setPwConfirm('');
+                  }}
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    borderRadius: 10,
+                    border: '1px solid #cbd5e1',
+                    background: '#f8fafc',
+                    color: '#1e3932',
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {showPwForm ? '▲ Đóng đổi mật khẩu' : '🔑 Đổi mật khẩu tài khoản'}
+                </button>
+
+                {showPwForm && (
+                  <form
+                    onSubmit={handleMemberPasswordChange}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 8,
+                      padding: 12,
+                      borderRadius: 10,
+                      border: '1px solid #d4e9e2',
+                      background: '#f1f8f5',
+                    }}
+                  >
+                    <input
+                      type={pwVisible ? 'text' : 'password'}
+                      placeholder="Mật khẩu hiện tại"
+                      value={pwCurrent}
+                      onChange={(e) => setPwCurrent(e.target.value)}
+                      required
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: 8,
+                        border: '1px solid #cbd5e1',
+                        fontSize: '0.85rem',
+                        background: '#ffffff',
+                      }}
+                    />
+                    <input
+                      type={pwVisible ? 'text' : 'password'}
+                      placeholder="Mật khẩu mới (≥ 6 ký tự)"
+                      value={pwNew}
+                      onChange={(e) => setPwNew(e.target.value)}
+                      minLength={6}
+                      required
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: 8,
+                        border: '1px solid #cbd5e1',
+                        fontSize: '0.85rem',
+                        background: '#ffffff',
+                      }}
+                    />
+                    <input
+                      type={pwVisible ? 'text' : 'password'}
+                      placeholder="Xác nhận mật khẩu mới"
+                      value={pwConfirm}
+                      onChange={(e) => setPwConfirm(e.target.value)}
+                      minLength={6}
+                      required
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: 8,
+                        border: '1px solid #cbd5e1',
+                        fontSize: '0.85rem',
+                        background: '#ffffff',
+                      }}
+                    />
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', color: '#334155' }}>
+                      <input
+                        type="checkbox"
+                        checked={pwVisible}
+                        onChange={(e) => setPwVisible(e.target.checked)}
+                      />
+                      Hiện mật khẩu
+                    </label>
+                    {pwFeedback && (
+                      <div
+                        style={{
+                          padding: '7px 10px',
+                          borderRadius: 6,
+                          fontSize: '0.78rem',
+                          fontWeight: 600,
+                          background: pwFeedback.isError ? '#fde8e8' : '#dcfce7',
+                          color: pwFeedback.isError ? '#9b1c1c' : '#166534',
+                        }}
+                      >
+                        {pwFeedback.text}
+                      </div>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={pwBusy}
+                      style={{
+                        padding: '9px 12px',
+                        borderRadius: 8,
+                        border: 'none',
+                        background: '#006241',
+                        color: '#ffffff',
+                        fontWeight: 600,
+                        fontSize: '0.84rem',
+                        cursor: pwBusy ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      {pwBusy ? 'Đang cập nhật...' : 'Xác nhận đổi mật khẩu'}
+                    </button>
+                  </form>
+                )}
+
                 <button type="button" className={styles.signOutBtn} onClick={signOut}>
                   {t.profilePanel.signOutBtn(profile.phone || profile.email || '')}
                 </button>
